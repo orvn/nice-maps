@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   // Set this to your production domain — required for sitemap + canonical URLs
-  site: 'https://foo.com',
+  site: 'https://nicemaps.pages.dev',
 
   output: 'static',
 
@@ -15,7 +15,7 @@ export default defineConfig({
 
   // Security headers for the development server
   server: {
-    port: 14221,
+    port: 14800,
   },
 
   vite: {

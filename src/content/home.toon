@@ -12,7 +12,7 @@ content:
     theme_label: Color theme
     borders_label: Show borders
     border_width_label: Border width
-    ocean_label: Ocean colour
+    ocean_label: Ocean color
     themes[4]{value,label}:
       rainbow,Rainbow
       monochrome,Monochrome

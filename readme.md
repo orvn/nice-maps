@@ -19,7 +19,7 @@ Interactive world maps that are nice to use.
 
 ```bash
 bun install        # requires node 24+
-bun run dev        # local development on http://localhost:14221
+bun run dev        # local development on http://localhost:14800
 bun run build      # outputs to ./dist
 bun run preview    # preview the ./dist build locally
 bun run check      # type check .astro and .ts files
