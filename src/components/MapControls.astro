@@ -1,0 +1,145 @@
+---
+interface Props {
+  heading: string;
+  theme_label: string;
+  borders_label: string;
+  border_width_label: string;
+  ocean_label: string;
+  themes: Array<{ value: string; label: string }>;
+}
+
+const {
+  heading,
+  theme_label,
+  borders_label,
+  border_width_label,
+  ocean_label,
+  themes,
+} = Astro.props;
+---
+
+<aside class="map-controls" aria-label={heading}>
+  <h2 class="h5">{heading}</h2>
+
+  <div class="field">
+    <label for="color-theme">{theme_label}</label>
+    <select id="color-theme" x-model="colorTheme">
+      {themes.map(({ value, label }) => <option value={value}>{label}</option>)}
+    </select>
+  </div>
+
+  <div class="field">
+    <label class="check">
+      <input type="checkbox" x-model="showBorders" />
+      <span>{borders_label}</span>
+    </label>
+  </div>
+
+  <div class="field" x-show="showBorders">
+    <label for="border-width">
+      {border_width_label}: <output for="border-width" x-text="borderWidth">1</output>px
+    </label>
+    <input
+      id="border-width"
+      type="range"
+      min="0.5"
+      max="5"
+      step="0.5"
+      x-model.number="borderWidth"
+    />
+  </div>
+
+  <div class="field">
+    <label for="ocean-color">{ocean_label}</label>
+    <input id="ocean-color" type="color" x-model="oceanColor" />
+  </div>
+</aside>
+
+<style lang="scss">
+  @use '../styles/breakpoints' as *;
+
+  .map-controls {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: var(--z-modal);
+    width: 16rem;
+    padding: 1.25rem;
+    background-color: rgb(13 14 18 / 0.85);
+    backdrop-filter: blur(0.625rem);
+    -webkit-backdrop-filter: blur(0.625rem);
+    border: 0.0625rem solid var(--tuna);
+    border-radius: 0.45rem;
+    box-shadow: var(--shadow-lg);
+  }
+
+  h2 {
+    margin-bottom: 1rem;
+  }
+
+  .field + .field {
+    margin-top: 1rem;
+  }
+
+  label {
+    display: block;
+    margin: 0 0 0.375rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--sandstone);
+  }
+
+  output {
+    color: var(--bone);
+  }
+
+  select,
+  input[type='color'] {
+    width: 100%;
+    margin: 0;
+    background-color: var(--woodsmoke);
+    border: 0.0625rem solid var(--tuna);
+    border-radius: 0.3rem;
+    color: var(--bone);
+  }
+
+  select {
+    height: auto;
+    padding: 0.5rem 2rem 0.5rem 0.75rem;
+  }
+
+  input[type='color'] {
+    height: 2.5rem;
+    padding: 0.25rem;
+    cursor: pointer;
+  }
+
+  input[type='range'] {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--tan);
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    color: var(--bone);
+    cursor: pointer;
+  }
+
+  .check input {
+    margin: 0;
+    accent-color: var(--tan);
+  }
+
+  @include small {
+    .map-controls {
+      left: 1rem;
+      right: 1rem;
+      width: auto;
+    }
+  }
+</style>

@@ -8,21 +8,38 @@
  * https://docs.astro.build/en/guides/integrations-guide/alpinejs/
  * Without it, Alpine.data() registrations can race against DOM
  * processing, esp in Safari and during virtual navigation
- *
- * Usage in templates:
- *   <div x-data="counter">
- *     <button @click="increment" x-text="count"></button>
- *   </div>
  */
 
 import type { Alpine } from 'alpinejs';
+import type { GeoJSON, Map as LeafletMap } from 'leaflet';
+import { addCountries, countryStyle, createMap, loadCountries } from './lib/map';
+import type { ColorTheme } from './lib/map';
 
 export default (Alpine: Alpine) => {
-  // Example: simple counter component
-  Alpine.data('counter', () => ({
-    count: 0,
-    increment() {
-      this.count++;
-    },
-  }));
+  Alpine.data('politicalMap', () => {
+    // Leaflet objects live outside the reactive scope, proxying them is slow and breaks internals
+    let map: LeafletMap | undefined;
+    let layer: GeoJSON | undefined;
+
+    return {
+      colorTheme: 'rainbow' as ColorTheme,
+      showBorders: true,
+      borderWidth: 1,
+      oceanColor: '#aadaff',
+
+      async init() {
+        map = createMap(this.$refs.map);
+        layer = addCountries(map, await loadCountries(), this);
+
+        const restyle = () => layer?.setStyle(countryStyle(this));
+        this.$watch('colorTheme', restyle);
+        this.$watch('showBorders', restyle);
+        this.$watch('borderWidth', restyle);
+      },
+
+      destroy() {
+        map?.remove();
+      },
+    };
+  });
 };

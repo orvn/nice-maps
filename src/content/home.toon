@@ -1,14 +1,20 @@
 meta:
   title: null
-  description: A fast, accessible static site template built with Astro and Alpine.js.
+  description: An interactive world map that's nice to use
   og_image: /og-default.png
 
 options: null
 
 content:
-  heading: Site Name
-  tagline: A minimal, opinionated starting point.
-  cta_primary: Get started
-  cta_primary_href: "#"
-  cta_secondary: Learn more
-  cta_secondary_href: "#"
+  map_label: World map
+  controls:
+    heading: Map settings
+    theme_label: Color theme
+    borders_label: Show borders
+    border_width_label: Border width
+    ocean_label: Ocean colour
+    themes[4]{value,label}:
+      rainbow,Rainbow
+      monochrome,Monochrome
+      random,Random
+      blue,Blue

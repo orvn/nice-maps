@@ -12,6 +12,8 @@ interface Props {
   ogImage?: string;
   /** Prevents indexing — use on 404, thank-you pages, etc. */
   noindex?: boolean;
+  /** Viewport-filling page: no footer, main fills the space under the header */
+  fullscreen?: boolean;
   /**
    * JSON-LD structured data object. Serialised into a <script type="application/ld+json">.
    * Should be developer-supplied data only — never pass raw user input here.
@@ -24,6 +26,7 @@ const {
   description,
   ogImage,
   noindex = false,
+  fullscreen = false,
   jsonLD,
 } = Astro.props;
 
@@ -65,11 +68,11 @@ const canonicalURL = Astro.site
 
     <Header />
 
-    <main id="main-content" tabindex="-1">
+    <main id="main-content" tabindex="-1" class:list={{ fullscreen }}>
       <slot />
     </main>
 
-    <Footer />
+    {!fullscreen && <Footer />}
 
     <script>
       document.addEventListener("click", (e) => {
@@ -91,3 +94,11 @@ const canonicalURL = Astro.site
     </script>
   </body>
 </html>
+
+<style>
+  main.fullscreen {
+    display: flex;
+    flex-direction: column;
+    height: calc(100svh - var(--header-height));
+  }
+</style>

@@ -10,11 +10,6 @@ const year = new Date().getFullYear();
     <p class="footer-copy">
       &copy; {year} {name}. All rights reserved.
     </p>
-    <nav class="footer-nav" aria-label="Footer navigation">
-      <ul role="list">
-        <li><a href="/privacy">Privacy</a></li>
-      </ul>
-    </nav>
   </div>
 </footer>
 
@@ -36,21 +31,5 @@ const year = new Date().getFullYear();
   .footer-copy {
     font-size: var(--text-sm);
     color: var(--sandstone);
-  }
-
-  .footer-nav ul {
-    display: flex;
-    gap: 1.25rem;
-  }
-
-  .footer-nav a {
-    font-size: var(--text-sm);
-    color: var(--sandstone);
-    text-decoration: none;
-    transition: color 200ms ease;
-  }
-
-  .footer-nav a:hover {
-    color: var(--tan);
   }
 </style>
