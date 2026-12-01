@@ -1,24 +1,110 @@
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Build output
+dist/
+dev-dist/
+.next
+.nuxt
+.astro
+.vuepress/dist
+
+# Keys
+.authorized_keys/
+.auth/
+.keys/
+.ssh/
+*.pem
+*.key
+*.crt
+
 # Logs
 logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
 lerna-debug.log*
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
-node_modules
-dist
-dist-ssr
-*.local
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
+# Test coverage
+coverage
+lib-cov
+*.lcov
+.nyc_output
+
+# Dependencies
+node_modules/
+jspm_packages/
+
+# Package managers
+.node_repl_history
+.yarn-integrity
+.npm
+.pnp.*
+*.tgz
+
+# TypeScript
+typings/
+
+# Caches
+.eslintcache
+.cache
+
+# dotenv environment variables file
+.env.*
+.env
+
+# ide
+.editorconfig
+.claude
+.cursor
+.vscode
 .idea
-.DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+*.swp
+
+# Service worker
+sw.*
+
+# Components
+bower_components
+storybook-static
+.nuxt-storybook
+
+# Custom packages
+packages/be/cache
+packages/be/public
+packages/be/tmp
+packages/fe/static/datasets
+
+# Other tooling
+.serverless
+cypress/*
+playwright-report/
+playwright-trace/
+.playwright-cli/
+test-results/
+.playwright/
+.puppeteer/
+.selenium/
+.cypress/
+.vercel/
+.percy/
+.wdio/
+.cy/
+.grunt
+
+# npm lockfile, this project uses bun
+package-lock.json
