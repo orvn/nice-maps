@@ -1,6 +1,6 @@
 name: Nice Maps
-tagline: An interactive political world map.
-description: An interactive political world map with configurable colour themes, borders, and ocean colour.
-url: https://example.com
-title_postfix: " — Nice Maps"
+tagline: Maps that are pleasant to use
+description: An interactive world map that's nice to use
+url: https://nicemaps.pages.dev
+title_postfix: " - Nice Maps"
 og_image: /og-default.png
