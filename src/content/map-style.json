@@ -4,6 +4,17 @@
   "zoom": 1.5,
   "minZoom": 1,
   "maxZoom": 8,
+  "nearDegrees": 1,
+  "palette": [
+    "hsl(0, 70%, 50%)",
+    "hsl(45, 70%, 50%)",
+    "hsl(90, 70%, 50%)",
+    "hsl(135, 70%, 50%)",
+    "hsl(180, 70%, 50%)",
+    "hsl(225, 70%, 50%)",
+    "hsl(270, 70%, 50%)",
+    "hsl(315, 70%, 50%)"
+  ],
   "fillOpacity": 0.7,
   "borderColor": "#ffffff",
   "themeColors": {

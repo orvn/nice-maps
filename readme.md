@@ -29,8 +29,9 @@ _(Use `bun run build` rather than `bun build`, which invokes bun's own bundler i
 ## How the map works
 
 - `public/countries.json` is a GeoJSON `FeatureCollection` of country polygons, fetched at runtime
-- `src/content/map-style.json` holds the view (center, zoom limits), the default settings, and the fixed style values (border color, fill opacity, theme colors)
-- `src/lib/map.ts` wraps MapLibre: builds the style (ocean background, country fill, country line), loads the GeoJSON, and exposes setters that update paint properties from the current settings. The rainbow theme hashes each country name into a hue, the random theme re-rolls a color per country on each selection
+- `src/content/map-style.json` holds the view (center, zoom limits), the default settings, the rainbow palette, and the fixed style values (border color, fill opacity, theme colors)
+- `src/lib/map.ts` wraps MapLibre: builds the style (ocean background, country fill, country line), loads the GeoJSON, and exposes setters that update paint properties from the current settings. The rainbow theme reads a precomputed palette index per country, the random theme re-rolls a color per country on each selection
+- `scripts/greedy-colors.ts` (`bun scripts/greedy-colors.ts`) builds a border graph from shared polygon vertices, adds soft edges between countries within `nearDegrees` of each other, and runs a DSatur greedy coloring over the `palette` in `map-style.json`. Bordering countries never share a color, nearby ones avoid it, and countries two borders apart prefer not to repeat. Output is `src/content/greedy-colors.json`, keyed by name, rerun when the data or palette size changes
 - `src/entrypoint.ts` registers the `politicalMap` Alpine component. It owns the settings state, dynamically imports the map module on `init()` so MapLibre only loads where the map renders, and calls the setters when a setting changes. MapLibre objects are kept out of Alpine's reactive scope
 - `src/components/Map.astro` is the map container, `src/components/MapControls.astro` is the settings panel. Both sit inside the `x-data="politicalMap"` scope in `src/pages/index.astro`
 - Control labels and theme options live in `src/content/home.toon`
@@ -59,8 +60,9 @@ _(Use `bun run build` rather than `bun build`, which invokes bun's own bundler i
 │   ├── content/
 │   │   ├── 404.toon
 │   │   ├── global.toon
+│   │   ├── greedy-colors.json  # Palette index per country, from scripts/greedy-colors.ts
 │   │   ├── home.toon
-│   │   └── map-style.json  # View, defaults, fixed style values
+│   │   └── map-style.json  # View, defaults, palette, fixed style values
 │   ├── layouts/
 │   │   └── BaseLayout.astro  # Root HTML shell, `fullscreen` prop drops the footer
 │   ├── lib/
@@ -71,6 +73,9 @@ _(Use `bun run build` rather than `bun build`, which invokes bun's own bundler i
 │   │   └── 404.astro
 │   ├── styles/           # global.scss entry point and partials
 │   └── entrypoint.ts     # Alpine.js component registrations
+│
+├── scripts/
+│   └── greedy-colors.ts  # Border graph + greedy colouring, writes greedy-colors.json
 │
 ├── astro.config.mjs
 ├── tsconfig.json

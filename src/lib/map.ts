@@ -2,6 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { ExpressionSpecification, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import cfg from '../content/map-style.json';
+import colors from '../content/greedy-colors.json';
 
 export type ColorTheme = 'rainbow' | 'monochrome' | 'random' | 'blue';
 
@@ -21,11 +22,11 @@ const LINE = 'countries-line';
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-// MapLibre resolves its worker next to its own module URL, which breaks once Vite bundles it,
+// MapLibre resolves its worker next to its own module URL, which breaks once bundled,
 // so copy:maplibre puts the worker in public/vendor
 maplibregl.setWorkerUrl('/vendor/maplibre/maplibre-gl-worker.mjs');
 
-const RAINBOW: ExpressionSpecification = ['to-color', ['concat', 'hsl(', ['get', 'hue'], ', 70%, 50%)']];
+const RAINBOW: ExpressionSpecification = ['to-color', ['at', ['get', 'ci'], ['literal', cfg.palette]]];
 const RANDOM: ExpressionSpecification = ['get', 'random'];
 
 function fillColor(theme: ColorTheme) {
@@ -43,13 +44,6 @@ function lineWidth({ showBorders, borderWidth }: MapSettings) {
   return showBorders ? borderWidth : 0;
 }
 
-// Deterministic hue from the country name so the rainbow theme is stable across reloads
-function nameHue(name: string) {
-  let hash = 0;
-  for (const char of name) hash += char.charCodeAt(0);
-  return hash % 360;
-}
-
 function randomHex() {
   return '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0');
 }
@@ -63,8 +57,10 @@ function rollRandom(data: FeatureCollection) {
 async function loadCountries() {
   const res = await fetch(cfg.data);
   const data = (await res.json()) as FeatureCollection;
+  // Palette index from scripts/greedy-colors.ts
+  const index = colors as Record<string, number>;
   for (const feature of data.features) {
-    feature.properties = { ...feature.properties, hue: nameHue(feature.properties?.name ?? '') };
+    feature.properties = { ...feature.properties, ci: index[feature.properties?.name] ?? 0 };
   }
   rollRandom(data);
   return data;
@@ -84,7 +80,7 @@ function buildStyle(settings: MapSettings): StyleSpecification {
         id: FILL,
         type: 'fill',
         source: SOURCE,
-        // Antialiased fills draw their own hairline edge, with partial opacity that shows as seams between countries
+        // Antialiased fill edges show as seams at partial opacity
         paint: {
           'fill-color': fillColor(settings.colorTheme),
           'fill-opacity': cfg.fillOpacity,
