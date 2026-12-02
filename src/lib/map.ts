@@ -22,7 +22,7 @@ const LINE = 'countries-line';
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 // MapLibre resolves its worker next to its own module URL, which breaks once Vite bundles it,
-// so copy:maplibre puts the worker and its shared module in public/vendor
+// so copy:maplibre puts the worker in public/vendor
 maplibregl.setWorkerUrl('/vendor/maplibre/maplibre-gl-worker.mjs');
 
 const RAINBOW: ExpressionSpecification = ['to-color', ['concat', 'hsl(', ['get', 'hue'], ', 70%, 50%)']];
@@ -84,7 +84,12 @@ function buildStyle(settings: MapSettings): StyleSpecification {
         id: FILL,
         type: 'fill',
         source: SOURCE,
-        paint: { 'fill-color': fillColor(settings.colorTheme), 'fill-opacity': cfg.fillOpacity },
+        // Antialiased fills draw their own hairline edge, with partial opacity that shows as seams between countries
+        paint: {
+          'fill-color': fillColor(settings.colorTheme),
+          'fill-opacity': cfg.fillOpacity,
+          'fill-antialias': false,
+        },
       },
       {
         id: LINE,

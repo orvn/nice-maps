@@ -24,7 +24,7 @@ bun run check      # type check .astro and .ts files
 
 _(Use `bun run build` rather than `bun build`, which invokes bun's own bundler instead of the script)_
 
-`dev` and `build` first run `copy:maplibre`, which copies the MapLibre worker and its shared module from `node_modules` into `public/vendor/maplibre/`. MapLibre resolves its worker next to its own module URL, which breaks once Vite bundles it, so the worker is served from a stable path instead. The folder is gitignored.
+`dev` and `build` first run `copy:maplibre`, which copies the MapLibre worker from `node_modules` into `public/vendor/maplibre/`. MapLibre resolves its worker next to its own module URL, which breaks once Vite bundles it, so the worker is served from a stable path instead. The folder is gitignored.
 
 ## How the map works
 
