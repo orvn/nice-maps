@@ -1,5 +1,7 @@
-import * as L from 'leaflet';
-import type { Feature, FeatureCollection } from 'geojson';
+import * as maplibregl from 'maplibre-gl';
+import type { ExpressionSpecification, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
+import type { FeatureCollection } from 'geojson';
+import cfg from '../content/map-style.json';
 
 export type ColorTheme = 'rainbow' | 'monochrome' | 'random' | 'blue';
 
@@ -7,19 +9,38 @@ export interface MapSettings {
   colorTheme: ColorTheme;
   showBorders: boolean;
   borderWidth: number;
+  oceanColor: string;
 }
 
-export function createMap(el: HTMLElement) {
-  return L.map(el, { center: [20, 0], zoom: 2, minZoom: 2 });
+export type PoliticalMap = ReturnType<typeof createPoliticalMap>;
+
+const SOURCE = 'countries';
+const OCEAN = 'ocean';
+const FILL = 'countries-fill';
+const LINE = 'countries-line';
+
+const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+// MapLibre resolves its worker next to its own module URL, which breaks once Vite bundles it,
+// so copy:maplibre puts the worker and its shared module in public/vendor
+maplibregl.setWorkerUrl('/vendor/maplibre/maplibre-gl-worker.mjs');
+
+const RAINBOW: ExpressionSpecification = ['to-color', ['concat', 'hsl(', ['get', 'hue'], ', 70%, 50%)']];
+const RANDOM: ExpressionSpecification = ['get', 'random'];
+
+function fillColor(theme: ColorTheme) {
+  switch (theme) {
+    case 'rainbow':
+      return RAINBOW;
+    case 'random':
+      return RANDOM;
+    default:
+      return cfg.themeColors[theme];
+  }
 }
 
-export async function loadCountries() {
-  const res = await fetch('/countries.json');
-  return (await res.json()) as FeatureCollection;
-}
-
-export function addCountries(map: L.Map, countries: FeatureCollection, settings: MapSettings) {
-  return L.geoJSON(countries, { style: countryStyle(settings) }).addTo(map);
+function lineWidth({ showBorders, borderWidth }: MapSettings) {
+  return showBorders ? borderWidth : 0;
 }
 
 // Deterministic hue from the country name so the rainbow theme is stable across reloads
@@ -29,27 +50,108 @@ function nameHue(name: string) {
   return hash % 360;
 }
 
-function fillColor(feature: Feature | undefined, theme: ColorTheme) {
-  switch (theme) {
-    case 'random':
-      return '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0');
-    case 'monochrome':
-      return '#cccccc';
-    case 'blue':
-      return '#4a90e2';
-    default:
-      return `hsl(${nameHue(feature?.properties?.name ?? '')}, 70%, 50%)`;
+function randomHex() {
+  return '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0');
+}
+
+function rollRandom(data: FeatureCollection) {
+  for (const feature of data.features) {
+    feature.properties = { ...feature.properties, random: randomHex() };
   }
 }
 
-// Reads settings lazily so the same style function can be reused on every setStyle() call
-export function countryStyle(settings: MapSettings) {
-  return (feature?: Feature): L.PathOptions => ({
-    fillColor: fillColor(feature, settings.colorTheme),
-    fillOpacity: 0.7,
-    color: 'white',
-    weight: settings.showBorders ? settings.borderWidth : 0,
-    opacity: 1,
-    dashArray: '3',
+async function loadCountries() {
+  const res = await fetch(cfg.data);
+  const data = (await res.json()) as FeatureCollection;
+  for (const feature of data.features) {
+    feature.properties = { ...feature.properties, hue: nameHue(feature.properties?.name ?? '') };
+  }
+  rollRandom(data);
+  return data;
+}
+
+function buildStyle(settings: MapSettings): StyleSpecification {
+  return {
+    version: 8,
+    sources: { [SOURCE]: { type: 'geojson', data: EMPTY } },
+    layers: [
+      {
+        id: OCEAN,
+        type: 'background',
+        paint: { 'background-color': settings.oceanColor },
+      },
+      {
+        id: FILL,
+        type: 'fill',
+        source: SOURCE,
+        paint: { 'fill-color': fillColor(settings.colorTheme), 'fill-opacity': cfg.fillOpacity },
+      },
+      {
+        id: LINE,
+        type: 'line',
+        source: SOURCE,
+        layout: { 'line-join': 'round' },
+        paint: { 'line-color': cfg.borderColor, 'line-width': lineWidth(settings) },
+      },
+    ],
+  };
+}
+
+// `settings` is the live Alpine state, read on every call so changes made while the data
+// is still loading are applied once it lands
+export function createPoliticalMap(container: HTMLElement, settings: MapSettings) {
+  const map = new maplibregl.Map({
+    container,
+    style: buildStyle(settings),
+    center: cfg.center as [number, number],
+    zoom: cfg.zoom,
+    minZoom: cfg.minZoom,
+    maxZoom: cfg.maxZoom,
+    attributionControl: false,
   });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+
+  let data: FeatureCollection | undefined;
+  let removed = false;
+  const source = () => map.getSource(SOURCE) as GeoJSONSource | undefined;
+
+  const paintTheme = () => map.setPaintProperty(FILL, 'fill-color', fillColor(settings.colorTheme));
+  const paintBorders = () => map.setPaintProperty(LINE, 'line-width', lineWidth(settings));
+  const paintOcean = () => map.setPaintProperty(OCEAN, 'background-color', settings.oceanColor);
+
+  const ready = Promise.all([loadCountries(), map.once('load')]).then(([countries]) => {
+    if (removed) return;
+    data = countries;
+    source()?.setData(data);
+    paintTheme();
+    paintBorders();
+    paintOcean();
+  });
+
+  return {
+    map,
+    ready,
+
+    setTheme() {
+      if (!data) return;
+      if (settings.colorTheme === 'random') {
+        rollRandom(data);
+        source()?.setData(data);
+      }
+      paintTheme();
+    },
+
+    setBorders() {
+      if (data) paintBorders();
+    },
+
+    setOcean() {
+      if (data) paintOcean();
+    },
+
+    remove() {
+      removed = true;
+      map.remove();
+    },
+  };
 }

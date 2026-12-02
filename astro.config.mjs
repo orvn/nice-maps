@@ -27,5 +27,8 @@ export default defineConfig({
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       },
     },
+    optimizeDeps: {
+      exclude: ['maplibre-gl'],
+    },
   },
 });

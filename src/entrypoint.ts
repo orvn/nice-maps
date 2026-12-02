@@ -11,33 +11,34 @@
  */
 
 import type { Alpine } from 'alpinejs';
-import type { GeoJSON, Map as LeafletMap } from 'leaflet';
-import { addCountries, countryStyle, createMap, loadCountries } from './lib/map';
-import type { ColorTheme } from './lib/map';
+import cfg from './content/map-style.json';
+import type { ColorTheme, PoliticalMap } from './lib/map';
 
 export default (Alpine: Alpine) => {
   Alpine.data('politicalMap', () => {
-    // Leaflet objects live outside the reactive scope, proxying them is slow and breaks internals
-    let map: LeafletMap | undefined;
-    let layer: GeoJSON | undefined;
+    // MapLibre objects live outside the reactive scope, proxying them is slow and breaks internals
+    let map: PoliticalMap | undefined;
+    let gone = false;
 
     return {
-      colorTheme: 'rainbow' as ColorTheme,
-      showBorders: true,
-      borderWidth: 1,
-      oceanColor: '#aadaff',
+      colorTheme: cfg.defaults.colorTheme as ColorTheme,
+      showBorders: cfg.defaults.showBorders,
+      borderWidth: cfg.defaults.borderWidth,
+      oceanColor: cfg.defaults.oceanColor,
 
       async init() {
-        map = createMap(this.$refs.map);
-        layer = addCountries(map, await loadCountries(), this);
-
-        const restyle = () => layer?.setStyle(countryStyle(this));
-        this.$watch('colorTheme', restyle);
-        this.$watch('showBorders', restyle);
-        this.$watch('borderWidth', restyle);
+        // MapLibre is only fetched on pages that render the map
+        const { createPoliticalMap } = await import('./lib/map');
+        if (gone) return;
+        map = createPoliticalMap(this.$refs.map, this);
+        this.$watch('colorTheme', () => map?.setTheme());
+        this.$watch('showBorders', () => map?.setBorders());
+        this.$watch('borderWidth', () => map?.setBorders());
+        this.$watch('oceanColor', () => map?.setOcean());
       },
 
       destroy() {
+        gone = true;
         map?.remove();
       },
     };

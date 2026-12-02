@@ -8,11 +8,12 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "bun run copy:maplibre && astro dev",
+    "build": "bun run copy:maplibre && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
+    "copy:maplibre": "mkdir -p public/vendor/maplibre && cp node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs public/vendor/maplibre/",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
@@ -21,11 +22,10 @@
     "@toon-format/toon": "^4.1.1",
     "alpinejs": "^3.17.4",
     "astro": "^7.4.13",
-    "leaflet": "^1.9.4"
+    "maplibre-gl": "^6.21.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/leaflet": "^1.9.23",
     "sass": "^1.105.0",
     "typescript": "6"
   }

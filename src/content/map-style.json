@@ -1,0 +1,19 @@
+{
+  "data": "/countries.json",
+  "center": [0, 20],
+  "zoom": 1.5,
+  "minZoom": 1,
+  "maxZoom": 8,
+  "fillOpacity": 0.7,
+  "borderColor": "#ffffff",
+  "themeColors": {
+    "monochrome": "#cccccc",
+    "blue": "#4a90e2"
+  },
+  "defaults": {
+    "colorTheme": "rainbow",
+    "showBorders": true,
+    "borderWidth": 1,
+    "oceanColor": "#aadaff"
+  }
+}
