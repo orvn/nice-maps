@@ -11,7 +11,7 @@ const { prompt, cancel } = Astro.props;
 <div class="nm-pick" :class="{ 'is-on': picking }" x-cloak role="status">
   <span class="nm-pick-dot" aria-hidden="true"></span>
   <span>{prompt} <b x-text="selected?.name"></b></span>
-  <button type="button" class="btn btn-outline" @click="cancelPick()">{cancel} <kbd>Esc</kbd></button>
+  <button type="button" class="btn btn-outline" @click="cancelPick()">{cancel}<kbd>Esc</kbd></button>
 </div>
 
 <style lang="scss">

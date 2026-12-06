@@ -7,7 +7,8 @@
   --nm-dock-h: 0px;
   --nm-doss-w: 0rem;
   position: relative;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   isolation: isolate;
   overflow: hidden;
   font-size: $text;
@@ -103,5 +104,17 @@
 @keyframes nm-pulse {
   50% {
     box-shadow: 0 0 0 0.4375rem color-mix(in srgb, var(--flame-pea) 5%, transparent);
+  }
+}
+
+// Phone: the rail becomes a bottom sheet, the tray sits above it and the legend yields
+@media (max-width: 48rem) {
+  .nm[data-layout='rail'] .nm-tray {
+    bottom: calc(45vh + 2rem);
+    left: $edge;
+  }
+
+  .nm .nm-legend {
+    display: none;
   }
 }

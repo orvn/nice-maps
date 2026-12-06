@@ -54,6 +54,9 @@ const HATCH = 'hatch';
 const GLOBE_CLASS = 'is-globe';
 // Screen-space offsets that fan the compare arc out like a field
 const ARC_OFFSETS = [0, 14, -14, 28, -28];
+// Visible disc radius relative to the sphere radius, perspective shrinks it
+const GLOBE_VISIBLE = 0.88;
+const FIT_MARGIN = 24;
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
@@ -195,7 +198,16 @@ function buildStyle(settings: MapSettings): StyleSpecification {
   };
 }
 
-// Keeps fit padding inside the viewport, which MapLibre otherwise rejects
+// Zoom at which the globe fills the padded viewport
+function globeZoom(map: maplibregl.Map) {
+  const { clientWidth: w, clientHeight: h } = map.getContainer();
+  const p = map.getPadding();
+  const r = (Math.min(w - (p.left ?? 0) - (p.right ?? 0), h - (p.top ?? 0) - (p.bottom ?? 0)) / 2) * 0.94;
+  const z = Math.log2((r * 2 * Math.PI) / (512 * GLOBE_VISIBLE));
+  return Math.min(cfg.maxZoom, Math.max(cfg.minZoom, z));
+}
+
+// Keeps padding inside the viewport, which MapLibre otherwise rejects
 function safePadding(map: maplibregl.Map, p: Insets): Insets {
   const { clientWidth: w, clientHeight: h } = map.getContainer();
   const kx = Math.min(1, (w - 120) / Math.max(1, p.left + p.right));
@@ -219,8 +231,8 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
   container.classList.toggle(GLOBE_CLASS, settings.globe);
 
   const [light, dark] = cfg.hatch.map(cssColor);
-  map.on('styleimagemissing', (e) => {
-    if (e.id === HATCH) map.addImage(HATCH, hatchImage(light, dark), { pixelRatio: 2 });
+  map.setMissingStyleImageResolver(async (id) => {
+    if (id === HATCH) map.addImage(HATCH, hatchImage(light, dark), { pixelRatio: 2 });
   });
 
   const canvas = map.getCanvas();
@@ -279,6 +291,7 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
     if (removed) return;
     loaded = true;
     paintGlobe(false);
+    if (settings.globe) map.jumpTo({ zoom: globeZoom(map) });
   });
 
   return {
@@ -319,9 +332,16 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
       });
     },
 
-    fit(bounds: Bounds[], padding: Insets) {
-      map.fitBounds(unionBounds(bounds) as LngLatBoundsLike, {
-        padding: safePadding(map, padding),
+    // The standing padding from setPadding already frames the free area. A sphere cannot
+    // show two distant countries at once, so the globe only turns to face them
+    fit(bounds: Bounds[]) {
+      const [[w, s], [e, n]] = unionBounds(bounds);
+      if (morph > 0.5) {
+        map.easeTo({ center: [(w + e) / 2, (s + n) / 2], duration: cfg.flyDuration });
+        return;
+      }
+      map.fitBounds([[w, s], [e, n]] as LngLatBoundsLike, {
+        padding: FIT_MARGIN,
         maxZoom: cfg.focusMaxZoom,
         duration: cfg.flyDuration,
       });
@@ -331,8 +351,8 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
       map.setPadding(safePadding(map, padding));
     },
 
-    home(padding: Insets) {
-      map.flyTo({ center: cfg.center as LngLat, zoom: cfg.zoom, padding: safePadding(map, padding), duration: 800 });
+    home() {
+      map.flyTo({ center: cfg.center as LngLat, zoom: settings.globe ? globeZoom(map) : cfg.zoom, duration: 800 });
     },
 
     zoomIn() {
@@ -344,7 +364,9 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
     },
 
     setGlobe() {
-      if (loaded) paintGlobe(true);
+      if (!loaded) return;
+      paintGlobe(true);
+      map.easeTo({ zoom: settings.globe ? globeZoom(map) : cfg.zoom, duration: cfg.globeTransition });
     },
 
     remove() {

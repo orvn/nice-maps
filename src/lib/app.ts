@@ -538,7 +538,7 @@ export function registerNiceMaps(Alpine: Alpine) {
 
       flyTo(keys: string[]) {
         const bounds = keys.flatMap((k) => (byKey.get(k) ? [byKey.get(k)!.bounds] : []));
-        if (bounds.length) map?.fit(bounds, this.insets());
+        if (bounds.length) map?.fit(bounds);
       },
 
       zoomIn() {
@@ -550,7 +550,7 @@ export function registerNiceMaps(Alpine: Alpine) {
       },
 
       home() {
-        map?.home(this.insets());
+        map?.home();
       },
 
       // ---- layout geometry, in px for MapLibre

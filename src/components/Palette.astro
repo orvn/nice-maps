@@ -11,7 +11,7 @@ interface Props {
 const { placeholder, navigate, open, close, no_matches } = Astro.props;
 ---
 
-<div class="nm-pal" x-show="palOpen" x-cloak @click.self="closePalette()">
+<div class="nm-pal" x-show.immediate="palOpen" x-cloak @click.self="closePalette()">
   <div class="nm-pal-box" role="dialog" aria-modal="true" aria-label={placeholder}>
     <input
       x-ref="palIn"

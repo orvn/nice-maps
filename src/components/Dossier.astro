@@ -24,7 +24,7 @@ const { copy: c } = Astro.props;
           <template x-if="!selected.data"><span>&nbsp;</span></template>
         </div>
         <div class="nm-d-actions">
-          <button type="button" class="btn btn-primary" @click="startPick()"><Icon name="compare" /> {c.compare}</button>
+          <button type="button" class="btn btn-primary" @click="startPick()"><Icon name="compare" />{c.compare}</button>
           <button type="button" class="btn btn-outline" @click="focusSel()">{c.focus}</button>
         </div>
       </header>
@@ -101,7 +101,7 @@ const { copy: c } = Astro.props;
         </div>
         <div class="nm-d-actions">
           <button type="button" class="btn btn-outline" @click="swap()">{c.swap}</button>
-          <button type="button" class="btn btn-outline" @click="startPick()">{c.change} <span x-text="compared.name"></span></button>
+          <button type="button" class="btn btn-outline" @click="startPick()"><span x-text={`'${c.change} ' + compared.name`}></span></button>
         </div>
       </header>
 
