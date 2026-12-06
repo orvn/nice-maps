@@ -2,18 +2,34 @@
    /* -------------------------------------------------------------------------
      Colors
   -------------------------------------------------------------------------- */
-   --woodsmoke: #0d0e12;
-   --tuna: #323340;
+   
+   --midnight: #0e1b36;
+   --fiord: #4b5772;
+   --regent: #7e89a0;
+   --torea-bay: #1a3591;
+   --mariner: #2457d6;
+   --mystic: #e3e8f0;
+   --solitude: #eaf0fd;
+   --athens: #eef1f6;
+   --zircon: #f3f6fa;
+   --flame-pea: #d9603f;
+  
+   --link-water: #dcebf8;
+   --steel-blue: #3d86c6;
+   --tropical-blue: #c9dcf1;
+   --spindle: #b9d0ea;
+   --mercury: #e4e8ef;
+   --porcelain: #eef2f7;
+   --catskill-white: #f1f4f8;
+   --hawkes-blue: #cdd6e4;
 
-   --bone: #e2d8ca;
-   --sandstone: #7a7268;
-   --merlin: #3e3c38;
+   --periwinkle: #c3cff6;
+   --powder-blue: #b3deee;
+   --moon-raker: #d8cbf3;
+   --chamois: #f2dfa9;
+   --desert-sand: #edc5ae;
+   --surf-crest: #d6e5d0;
 
-   --tan: #c9a97a;
-   --buff: #dab98a;
-   --tobacco: #7a6548;
-
-   --cinnabar: #d96060;
 
    /* -------------------------------------------------------------------------
      Typography
@@ -47,9 +63,9 @@
    /* -------------------------------------------------------------------------
      Shadows
   -------------------------------------------------------------------------- */
-   --shadow-sm: 0 0.0625rem 0.1875rem 0 rgb(0 0 0 / 0.4);
-   --shadow-md: 0 0.25rem 0.5rem -0.0625rem rgb(0 0 0 / 0.5), 0 0.125rem 0.25rem -0.125rem rgb(0 0 0 / 0.4);
-   --shadow-lg: 0 0.75rem 1.25rem -0.1875rem rgb(0 0 0 / 0.6), 0 0.25rem 0.5rem -0.25rem rgb(0 0 0 / 0.5);
+   --shadow-sm: 0 0.0625rem 0.1875rem 0 rgb(14 27 54 / 0.08);
+   --shadow-md: 0 0.25rem 0.5rem -0.0625rem rgb(14 27 54 / 0.1), 0 0.125rem 0.25rem -0.125rem rgb(14 27 54 / 0.08);
+   --shadow-lg: 0 0.75rem 1.25rem -0.1875rem rgb(14 27 54 / 0.14), 0 0.25rem 0.5rem -0.25rem rgb(14 27 54 / 0.1);
 
    /* -------------------------------------------------------------------------
      Z-index

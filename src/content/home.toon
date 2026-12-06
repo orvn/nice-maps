@@ -9,13 +9,4 @@ content:
   map_label: World map
   controls:
     heading: Map settings
-    theme_label: Color theme
-    borders_label: Show borders
-    border_width_label: Border width
-    ocean_label: Ocean color
     globe_label: Globe view
-    themes[4]{value,label}:
-      pastel,Pastel
-      monochrome,Monochrome
-      random,Random
-      blue,Blue

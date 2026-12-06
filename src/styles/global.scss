@@ -28,13 +28,13 @@
 --------------------------------------------------------------------------- */
 
 ::selection {
-  background-color: var(--tan);
-  color: var(--woodsmoke);
+  background-color: var(--solitude);
+  color: var(--midnight);
 }
 
 ::-moz-selection {
-  background-color: var(--tan);
-  color: var(--woodsmoke);
+  background-color: var(--solitude);
+  color: var(--midnight);
 }
 
 /* ---------------------------------------------------------------------------
@@ -48,8 +48,8 @@ html {
 body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  color: var(--bone);
-  background-color: var(--woodsmoke);
+  color: var(--midnight);
+  background-color: var(--zircon);
   letter-spacing: 0.01em;
   display: flex;
   flex-direction: column;
@@ -62,13 +62,13 @@ main {
 }
 
 a {
-  color: var(--tan);
+  color: var(--mariner);
   text-underline-offset: 0.2em;
   transition: color 200ms ease;
 }
 
 a:hover {
-  color: var(--buff);
+  color: var(--torea-bay);
 }
 
 /* ---------------------------------------------------------------------------
@@ -86,7 +86,7 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  color: var(--bone);
+  color: var(--midnight);
 }
 
 p + p {
@@ -98,7 +98,7 @@ p + p {
 --------------------------------------------------------------------------- */
 
 :focus-visible {
-  outline: 0.0625rem solid var(--tobacco);
+  outline: 0.125rem solid var(--mariner);
   outline-offset: 0.1875rem;
   border-radius: 0.2rem;
 }
@@ -136,9 +136,9 @@ p + p {
   position: absolute;
   top: -100%;
   left: 1rem;
-  background: var(--woodsmoke);
-  border: 0.0625rem solid var(--tuna);
-  color: var(--bone);
+  background: white;
+  border: 0.0625rem solid var(--mystic);
+  color: var(--midnight);
   padding: 0.5rem 1.25rem;
   border-radius: 0.3rem;
   font-weight: 500;
@@ -176,42 +176,42 @@ p + p {
     color            200ms ease;
 }
 
-/* Primary — warm amber fill, dark text */
+/* Primary, dark fill, white text */
 .btn-primary {
-  background-color: var(--tan);
-  border-color: var(--tan);
-  color: var(--woodsmoke);
+  background-color: var(--midnight);
+  border-color: var(--midnight);
+  color: white;
 }
 
 .btn-primary:hover {
-  background-color: var(--buff);
-  border-color: var(--buff);
-  color: var(--woodsmoke);
+  background-color: var(--torea-bay);
+  border-color: var(--torea-bay);
+  color: white;
 }
 
-/* Outline — surface bg, visible border, cream text */
+/* Outline, white bg, visible border, dark text */
 .btn-outline {
-  background-color: var(--woodsmoke);
-  border-color: var(--tuna);
-  color: var(--bone);
+  background-color: white;
+  border-color: var(--mystic);
+  color: var(--midnight);
 }
 
 .btn-outline:hover {
-  background-color: var(--woodsmoke);
-  border-color: var(--tuna);
-  color: var(--bone);
+  background-color: var(--athens);
+  border-color: var(--hawkes-blue);
+  color: var(--midnight);
 }
 
-/* Ghost — transparent, muted text */
+/* Ghost, transparent, muted text */
 .btn-ghost {
   background-color: transparent;
   border-color: transparent;
-  color: var(--sandstone);
+  color: var(--fiord);
 }
 
 .btn-ghost:hover {
-  background-color: var(--woodsmoke);
-  color: var(--bone);
+  background-color: var(--athens);
+  color: var(--midnight);
 }
 
 /* ---------------------------------------------------------------------------
@@ -224,7 +224,7 @@ p + p {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  color: var(--bone);
+  color: var(--midnight);
 }
 
 .h1 { font-size: var(--text-4xl); }
@@ -273,15 +273,15 @@ body.no-cursor  { cursor: none; }
   top: calc(100% + 0.125rem);
   border-left: 0.5rem solid transparent;
   border-right: 0.5rem solid transparent;
-  border-bottom: 0.375rem solid var(--woodsmoke);
+  border-bottom: 0.375rem solid var(--midnight);
 }
 
 [data-tooltip]::after {
   content: attr(data-tooltip);
   top: calc(100% + 0.5rem);
-  background-color: var(--woodsmoke);
-  border: 0.0625rem solid var(--tuna);
-  color: var(--bone);
+  background-color: var(--midnight);
+  border: 0.0625rem solid var(--midnight);
+  color: white;
   font-size: var(--text-xs);
   font-weight: 500;
   white-space: nowrap;
@@ -306,8 +306,8 @@ body.no-cursor  { cursor: none; }
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0.95);
-  background-color: var(--woodsmoke);
-  color: var(--tan);
+  background-color: var(--midnight);
+  color: white;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1;

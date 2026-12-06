@@ -6,26 +6,20 @@
   "maxZoom": 8,
   "nearDegrees": 1,
   "fillOpacity": 1,
-  "borderColor": "#ffffff",
-  "coastColor": "#5795cc",
+  "oceanColor": "--link-water",
+  "borderColor": "white",
+  "borderWidth": 1,
+  "coastColor": "--steel-blue",
   "coastWidth": 3,
   "palette": [
-    "#c3cff6",
-    "#b3deee",
-    "#d8cbf3",
-    "#f2dfa9",
-    "#edc5ae",
-    "#d6e5d0"
+    "--periwinkle",
+    "--powder-blue",
+    "--moon-raker",
+    "--chamois",
+    "--desert-sand",
+    "--surf-crest"
   ],
-  "themeColors": {
-    "monochrome": "#cccccc",
-    "blue": "#4a90e2"
-  },
   "defaults": {
-    "colorTheme": "pastel",
-    "showBorders": true,
-    "borderWidth": 1,
-    "oceanColor": "#dceaf8",
     "globe": false
   }
 }

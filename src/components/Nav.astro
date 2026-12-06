@@ -129,7 +129,7 @@ function isActive(href: string): boolean {
 
   .nav-link {
     position: relative;
-    color: var(--sandstone);
+    color: var(--fiord);
     font-size: var(--text-sm);
     font-weight: 500;
     letter-spacing: 0.04em;
@@ -140,7 +140,7 @@ function isActive(href: string): boolean {
 
   .nav-link:hover,
   .nav-link[aria-current='page'] {
-    color: var(--tan);
+    color: var(--mariner);
   }
 
   /* Floating indicator — single element that slides between links */
@@ -148,7 +148,7 @@ function isActive(href: string): boolean {
     position: absolute;
     bottom: -0.125rem;
     height: 0.125rem;
-    background: var(--tan);
+    background: var(--mariner);
     border-radius: 9999rem;
     pointer-events: none;
     /* No transition on load — snaps to active link instantly */
@@ -200,13 +200,13 @@ function isActive(href: string): boolean {
       border: none;
       cursor: pointer;
       padding: 0.5rem;
-      color: var(--bone);
+      color: var(--midnight);
       border-radius: 0.3rem;
       transition: background-color 200ms ease;
     }
 
     .nav-toggle:hover {
-      background-color: var(--woodsmoke);
+      background-color: var(--athens);
     }
 
     .nav-menu {
@@ -218,8 +218,8 @@ function isActive(href: string): boolean {
       align-items: flex-start;
       gap: 0;
       min-width: 11.25rem;
-      background: var(--woodsmoke);
-      border: 0.0625rem solid var(--tuna);
+      background: white;
+      border: 0.0625rem solid var(--mystic);
       border-radius: 0.45rem;
       box-shadow: var(--shadow-lg);
       padding-block: 0.5rem;
@@ -240,8 +240,8 @@ function isActive(href: string): boolean {
     }
 
     .nav-link[aria-current='page'] {
-      background-color: var(--woodsmoke);
-      color: var(--bone);
+      background-color: var(--solitude);
+      color: var(--mariner);
     }
 
     .nav-indicator {

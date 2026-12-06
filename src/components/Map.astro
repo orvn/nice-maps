@@ -8,19 +8,17 @@ interface Props {
 const { label } = Astro.props;
 ---
 
-<!-- Space behind the globe falls back to the CSS background -->
-<div
-  class="map"
-  x-ref="map"
-  :style="{ backgroundColor: globe ? '' : oceanColor }"
-  role="region"
-  aria-label={label}
-></div>
+<div class="map" x-ref="map" :class="{ globe }" role="region" aria-label={label}></div>
 
 <style>
   .map {
     position: absolute;
     inset: 0;
-    background-color: var(--woodsmoke);
+    background-color: var(--link-water);
+  }
+
+  /* Space behind the globe */
+  .map.globe {
+    background-color: var(--zircon);
   }
 </style>
