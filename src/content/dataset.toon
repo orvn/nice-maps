@@ -1,0 +1,96 @@
+regions[8]{code,label}:
+  EU,Europe
+  NA,North America
+  LA,Latin America & Caribbean
+  ME,Middle East & N. Africa
+  AF,Sub-Saharan Africa
+  CA,Central & South Asia
+  EA,East & Southeast Asia
+  OC,Oceania
+countries[63]{iso3,name,capital,lon,lat,pop_2000,pop_2024,gdp_2000,gdp_2024,exports,partner,energy,source}:
+  CAN,Canada,Ottawa,-75.7,45.4,30.7,40.1,744,2140,720,United States,exporter,Oil & hydro
+  CHL,Chile,Santiago,-70.67,-33.45,15.4,19.7,78,330,105,China,importer,Renewables
+  CHN,China,Beijing,116.4,39.9,1263,1410,1211,18530,3510,United States,importer,Coal
+  TWN,Taiwan,Taipei,121.56,25.03,22.2,23.4,330,790,520,China,importer,Gas & coal
+  COL,Colombia,Bogotá,-74.07,4.71,40,52.3,100,418,60,United States,exporter,Oil & hydro
+  COD,DR Congo,Kinshasa,15.27,-4.32,48.6,109,19,70,30,China,balanced,Hydro
+  CZE,Czechia,Prague,14.42,50.08,10.3,10.9,61,345,260,Germany,importer,Coal & nuclear
+  DNK,Denmark,Copenhagen,12.57,55.68,5.3,5.95,164,410,270,Germany,balanced,Wind
+  ETH,Ethiopia,Addis Ababa,38.75,9.03,67,129,8.2,205,10,China,importer,Hydro
+  FIN,Finland,Helsinki,24.94,60.17,5.18,5.6,126,300,120,Other,importer,Nuclear
+  FRA,France,Paris,2.35,48.86,60.9,68.2,1360,3130,1000,Germany,importer,Nuclear
+  DEU,Germany,Berlin,13.4,52.5,82.2,84.5,1950,4590,2100,United States,importer,Gas & renewables
+  GRC,Greece,Athens,23.73,37.98,10.8,10.4,130,250,90,Other,importer,Gas
+  HUN,Hungary,Budapest,19.04,47.5,10.2,9.6,47,222,160,Germany,importer,Nuclear & gas
+  IND,India,New Delhi,77.2,28.6,1057,1441,468,3890,780,United States,importer,Coal
+  IDN,Indonesia,Jakarta,106.8,-6.2,214,279,180,1400,300,China,exporter,Coal
+  IRN,Iran,Tehran,51.39,35.69,66,90,110,400,100,China,exporter,Gas & oil
+  IRQ,Iraq,Baghdad,44.36,33.31,23,45.5,25,265,100,China,exporter,Oil
+  IRL,Ireland,Dublin,-6.26,53.35,3.8,5.3,100,580,700,United States,importer,Gas
+  ISR,Israel,Jerusalem,35.2,31.77,6.3,9.9,132,540,170,United States,importer,Gas
+  ITA,Italy,Rome,12.5,41.9,56.9,59,1140,2330,780,Germany,importer,Gas
+  JPN,Japan,Tokyo,139.7,35.7,127,124,4970,4110,920,China,importer,Oil & LNG
+  KAZ,Kazakhstan,Astana,71.45,51.17,14.9,20.3,18,288,80,Other,exporter,Oil & coal
+  KEN,Kenya,Nairobi,36.82,-1.29,31,55,13,104,14,Other,importer,Geothermal
+  KOR,South Korea,Seoul,127,37.6,47,51.7,576,1710,790,China,importer,Coal & nuclear
+  MYS,Malaysia,Kuala Lumpur,101.7,3.14,23,35,94,420,340,China,exporter,Gas
+  MEX,Mexico,Mexico City,-99.1,19.4,98.9,129,742,1790,640,United States,balanced,Oil & gas
+  MAR,Morocco,Rabat,-6.84,34.02,28.8,37.8,39,155,50,Other,importer,Coal
+  NLD,Netherlands,Amsterdam,4.9,52.37,15.9,17.9,416,1150,1000,Germany,importer,Gas
+  NZL,New Zealand,Wellington,174.78,-41.29,3.86,5.2,52,255,60,China,importer,Hydro
+  NGA,Nigeria,Abuja,7.5,9.06,122,228,69,250,60,Other,exporter,Oil
+  NOR,Norway,Oslo,10.75,59.9,4.5,5.5,171,485,230,Germany,exporter,Oil & gas
+  PAK,Pakistan,Islamabad,73.05,33.68,154,245,74,375,40,United States,importer,Gas & oil
+  PER,Peru,Lima,-77.04,-12.05,26,34,51,282,70,China,balanced,Gas & hydro
+  PHL,Philippines,Manila,121,14.6,77.9,115.8,83,460,110,United States,importer,Coal
+  POL,Poland,Warsaw,21,52.23,38.3,36.7,172,860,450,Germany,importer,Coal
+  PRT,Portugal,Lisbon,-9.14,38.72,10.3,10.6,118,310,110,Other,importer,Renewables
+  QAT,Qatar,Doha,51.53,25.29,0.6,2.7,18,220,100,China,exporter,LNG
+  ROU,Romania,Bucharest,26.1,44.43,22.4,19,37,380,120,Germany,importer,Gas & hydro
+  RUS,Russia,Moscow,37.6,55.75,146.6,144,260,2160,470,China,exporter,Gas & oil
+  SAU,Saudi Arabia,Riyadh,46.7,24.7,20.7,33.3,190,1100,330,China,exporter,Oil
+  SGP,Singapore,Singapore,103.8,1.35,4,5.9,96,550,900,China,importer,Gas
+  VNM,Vietnam,Hanoi,105.85,21.03,79.9,100.3,31,476,400,United States,importer,Coal
+  ZAF,South Africa,Pretoria,28.2,-25.75,45,63,152,400,120,China,balanced,Coal
+  ESP,Spain,Madrid,-3.7,40.4,40.6,48.3,600,1730,590,France,importer,Renewables
+  SWE,Sweden,Stockholm,18.07,59.33,8.9,10.5,263,590,300,Norway,balanced,Hydro & nuclear
+  CHE,Switzerland,Bern,7.45,46.95,7.2,8.9,280,940,600,United States,importer,Hydro & nuclear
+  THA,Thailand,Bangkok,100.5,13.75,63,71.7,126,527,330,United States,importer,Gas
+  ARE,UAE,Abu Dhabi,54.37,24.47,3.1,10.5,104,537,600,China,exporter,Oil & gas
+  TUR,Türkiye,Ankara,32.85,39.93,64,85.3,274,1110,360,Germany,importer,Gas & coal
+  UKR,Ukraine,Kyiv,30.5,50.45,49,37.9,32,190,55,Other,importer,Nuclear
+  EGY,Egypt,Cairo,31.24,30.04,69,113,100,390,55,Other,importer,Gas
+  GBR,United Kingdom,London,-0.13,51.5,58.9,68.3,1660,3500,1000,United States,importer,Gas
+  USA,United States,"Washington, D.C.",-77.04,38.9,282,340,10250,28780,3190,Mexico,exporter,Oil & gas
+  VEN,Venezuela,Caracas,-66.9,10.5,24.4,28.3,117,100,20,United States,exporter,Oil
+  BRA,Brazil,Brasília,-47.9,-15.8,175,216,655,2170,390,China,exporter,Hydro & oil
+  AUS,Australia,Canberra,149.1,-35.3,19.2,26.6,415,1800,400,China,exporter,Coal & LNG
+  ARG,Argentina,Buenos Aires,-58.4,-34.6,37,46,284,640,90,Brazil,exporter,Gas
+  BEL,Belgium,Brussels,4.35,50.85,10.25,11.8,237,650,550,Germany,importer,Nuclear & gas
+  BGD,Bangladesh,Dhaka,90.4,23.8,129,173,53,450,60,United States,importer,Gas
+  DZA,Algeria,Algiers,3.06,36.75,31,46.8,55,260,55,Other,exporter,Gas
+  AUT,Austria,Vienna,16.37,48.21,8,9.1,197,520,300,Germany,importer,Hydro
+  AGO,Angola,Luanda,13.23,-8.84,16.4,37.9,9.1,85,35,China,exporter,Oil
+blocs:
+  G7[7]: USA,JPN,DEU,GBR,FRA,ITA,CAN
+  G20[19]: USA,JPN,DEU,GBR,FRA,ITA,CAN,CHN,IND,BRA,RUS,KOR,AUS,MEX,IDN,TUR,SAU,ARG,ZAF
+  EU[27]: AUT,BEL,BGR,HRV,CYP,CZE,DNK,EST,FIN,FRA,DEU,GRC,HUN,IRL,ITA,LVA,LTU,LUX,MLT,NLD,POL,PRT,ROU,SVK,SVN,ESP,SWE
+  NATO[32]: USA,CAN,GBR,FRA,DEU,ITA,ESP,NLD,BEL,NOR,DNK,PRT,POL,TUR,GRC,CZE,HUN,ROU,FIN,SWE,EST,LVA,LTU,SVK,SVN,BGR,HRV,ALB,MNE,MKD,LUX,ISL
+  BRICS[10]: BRA,RUS,IND,CHN,ZAF,EGY,ETH,IRN,ARE,IDN
+  OPEC[12]: SAU,IRQ,IRN,ARE,KWT,VEN,NGA,DZA,LBY,COG,GNQ,GAB
+  ASEAN[10]: IDN,MYS,PHL,SGP,THA,VNM,BRN,KHM,LAO,MMR
+  SCO[10]: CHN,RUS,IND,PAK,KAZ,KGZ,TJK,UZB,IRN,BLR
+  GCC[6]: SAU,ARE,QAT,KWT,OMN,BHR
+  Mercosur[5]: ARG,BRA,PRY,URY,BOL
+  USMCA[3]: USA,MEX,CAN
+  Quad[4]: USA,JPN,IND,AUS
+  "African Union"[56]: AGO,BEN,BWA,BFA,BDI,CMR,CPV,CAF,TCD,COM,COG,COD,CIV,DJI,GNQ,ERI,SWZ,ETH,GAB,GMB,GHA,GIN,GNB,KEN,LSO,LBR,MDG,MWI,MLI,MRT,MUS,MOZ,NAM,NER,NGA,RWA,STP,SEN,SYC,SLE,SOM,ZAF,SSD,SDN,TZA,TGO,UGA,ZMB,ZWE,SHN,DZA,EGY,LBY,MAR,TUN,ESH
+region_members:
+  EU[52]: ALB,AND,AUT,BEL,BIH,BGR,BLR,HRV,CYP,CZE,DNK,EST,FIN,FRA,DEU,GRC,HUN,ISL,IRL,ITA,LVA,LIE,LTU,LUX,MLT,MCO,MDA,MNE,NLD,NOR,POL,PRT,ROU,RUS,SMR,SRB,SVK,SVN,ESP,SWE,CHE,UKR,MKD,GBR,VAT,FRO,GGY,JEY,IMN,ALA,CS-KM,Northern Cyprus
+  NA[5]: CAN,USA,GRL,SPM,BMU
+  LA[47]: ARG,BOL,BRA,CHL,COL,ECU,GUY,PRY,PER,SUR,URY,VEN,MEX,BLZ,CRI,SLV,GTM,HND,NIC,PAN,CUB,DOM,HTI,JAM,TTO,BHS,BRB,ATG,DMA,GRD,KNA,LCA,VCT,PRI,ABW,CUW,SXM,VIR,VGB,CYM,TCA,AIA,MSR,BLM,MAF,FLK,SGS
+  ME[21]: DZA,BHR,EGY,IRN,IRQ,ISR,JOR,KWT,LBN,LBY,MAR,OMN,PSE,QAT,SAU,SYR,TUN,ARE,YEM,TUR,ESH
+  AF[51]: AGO,BEN,BWA,BFA,BDI,CMR,CPV,CAF,TCD,COM,COG,COD,CIV,DJI,GNQ,ERI,SWZ,ETH,GAB,GMB,GHA,GIN,GNB,KEN,LSO,LBR,MDG,MWI,MLI,MRT,MUS,MOZ,NAM,NER,NGA,RWA,STP,SEN,SYC,SLE,SOM,ZAF,SSD,SDN,TZA,TGO,UGA,ZMB,ZWE,SHN,Somaliland
+  CA[16]: AFG,BGD,BTN,IND,KAZ,KGZ,MDV,NPL,PAK,LKA,TJK,TKM,UZB,ARM,AZE,GEO
+  EA[19]: CHN,JPN,KOR,PRK,MNG,TWN,HKG,MAC,BRN,KHM,IDN,LAO,MYS,MMR,PHL,SGP,THA,TLS,VNM
+  OC[24]: AUS,NZL,PNG,FJI,SLB,VUT,NCL,PYF,WSM,TON,KIR,FSM,MHL,PLW,NRU,TUV,GUM,MNP,ASM,NIU,COK,WLF,NFK,HMD
