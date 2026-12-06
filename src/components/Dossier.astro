@@ -1,0 +1,479 @@
+---
+import Icon from './Icon.astro';
+import Sparkline from './Sparkline.astro';
+
+interface Props {
+  copy: Record<string, string>;
+}
+
+const { copy: c } = Astro.props;
+---
+
+<aside class="nm-dossier" x-ref="dossier" :class="{ 'is-open': sel, 'is-wide': cmp }">
+  <template x-if="selected && !compared">
+    <div>
+      <header class="nm-d-head">
+        <div class="nm-kicker">
+          <span x-text={`regionLabel(selected) || '${c.territory}'`}></span>
+          <template x-if="selected.data"><span> · <span x-text="selected.data.iso3"></span></span></template>
+        </div>
+        <button type="button" class="nm-x" @click="closeDossier()" aria-label={c.close}><Icon name="close" /></button>
+        <h2 x-text="selected.name"></h2>
+        <div class="nm-d-cap">
+          <template x-if="selected.data"><span>{c.capital} · <span x-text="selected.data.capital"></span></span></template>
+          <template x-if="!selected.data"><span>&nbsp;</span></template>
+        </div>
+        <div class="nm-d-actions">
+          <button type="button" class="btn btn-primary" @click="startPick()"><Icon name="compare" /> {c.compare}</button>
+          <button type="button" class="btn btn-outline" @click="focusSel()">{c.focus}</button>
+        </div>
+      </header>
+
+      <template x-if="!selected.data">
+        <section class="nm-d-sec">
+          <p class="nm-note">{c.no_data_before} <span x-text="selected.name"></span> {c.no_data_after}</p>
+        </section>
+      </template>
+
+      <template x-if="selected.data">
+        <div>
+          <section class="nm-d-sec">
+            <div class="nm-d-k"><span>{c.key_figures}</span><span x-text="year"></span></div>
+            <div class="nm-facts">
+              <template x-for="f in facts" :key="f.id">
+                <div class="nm-fact">
+                  <div class="nm-fact-l" x-text="f.label"></div>
+                  <div class="nm-fact-v" x-text="f.value"></div>
+                  <div class="nm-fact-r" x-text="f.rank"></div>
+                </div>
+              </template>
+            </div>
+          </section>
+
+          <section class="nm-d-sec">
+            <div class="nm-d-k"><span>{c.gdp_series}</span><span><span x-text="growth"></span> {c.since}</span></div>
+            <Sparkline model="soloSpark" />
+          </section>
+
+          <section class="nm-d-sec">
+            <div class="nm-d-k"><span>{c.trade}</span><span>2024</span></div>
+            <div class="nm-rows">
+              <div class="nm-row"><span>{c.exports}</span><span class="nm-mono" x-text="money(selected.data.exports)"></span></div>
+              <div class="nm-row"><span>{c.top_partner}</span><span x-text="partnerLabel(selected.data.partner)"></span></div>
+              <div class="nm-row">
+                <span>{c.energy_position}</span>
+                <span class="nm-pill" :class="'is-' + selected.data.energy" x-text="energyLabel(selected.data.energy)"></span>
+              </div>
+              <div class="nm-row"><span>{c.primary_source}</span><span x-text="selected.data.source"></span></div>
+            </div>
+          </section>
+        </div>
+      </template>
+
+      <section class="nm-d-sec">
+        <div class="nm-d-k"><span>{c.memberships}</span><span x-show="memberships.length">{c.hover_to_map}</span></div>
+        <div class="nm-chips" x-show="memberships.length">
+          <template x-for="b in memberships" :key="b">
+            <button type="button" class="nm-bchip" x-text="b" @mouseenter="bloc = b" @mouseleave="bloc = null" @focus="bloc = b" @blur="bloc = null"></button>
+          </template>
+        </div>
+        <p class="nm-note" x-show="!memberships.length">{c.no_memberships}</p>
+      </section>
+
+      <p class="nm-d-foot">{c.footnote}</p>
+    </div>
+  </template>
+
+  <template x-if="selected && compared">
+    <div>
+      <header class="nm-d-head">
+        <div class="nm-kicker">{c.compare_title}</div>
+        <button type="button" class="nm-x" @click="endCompare()" aria-label={c.end_compare}><Icon name="close" /></button>
+        <div class="nm-cmp-head">
+          <div>
+            <div class="nm-who"><i class="is-a"></i><span class="nm-kicker" x-text="regionLabel(selected)"></span></div>
+            <h3 x-text="selected.name"></h3>
+          </div>
+          <div>
+            <div class="nm-who"><i class="is-b"></i><span class="nm-kicker" x-text="regionLabel(compared)"></span></div>
+            <h3 x-text="compared.name"></h3>
+          </div>
+        </div>
+        <div class="nm-d-actions">
+          <button type="button" class="btn btn-outline" @click="swap()">{c.swap}</button>
+          <button type="button" class="btn btn-outline" @click="startPick()">{c.change} <span x-text="compared.name"></span></button>
+        </div>
+      </header>
+
+      <section class="nm-d-sec">
+        <div class="nm-d-k"><span>{c.key_figures}</span><span x-text="year"></span></div>
+        <template x-for="r in compareRows" :key="r.id">
+          <div class="nm-crow">
+            <div class="nm-crow-h"><span x-text="r.label"></span><span class="nm-ratio" x-text="r.ratio"></span></div>
+            <div class="nm-bars">
+              <div class="nm-bar is-a"><div class="nm-bar-track"><i :style="{ width: r.a.width }"></i></div><span x-text="r.a.text"></span></div>
+              <div class="nm-bar is-b"><div class="nm-bar-track"><i :style="{ width: r.b.width }"></i></div><span x-text="r.b.text"></span></div>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <template x-if="compareSpark">
+        <section class="nm-d-sec">
+          <div class="nm-d-k"><span>{c.gdp_series}</span><span>{c.log_scale}</span></div>
+          <Sparkline model="compareSpark" />
+        </section>
+      </template>
+
+      <section class="nm-d-sec">
+        <div class="nm-d-k"><span>{c.trade}</span><span>2024</span></div>
+        <div class="nm-rows">
+          <div class="nm-row">
+            <span>{c.top_partner_short}</span>
+            <span>
+              <span x-text="selected.data ? partnerLabel(selected.data.partner) : '—'"></span>
+              <span class="nm-sep">/</span>
+              <span x-text="compared.data ? partnerLabel(compared.data.partner) : '—'"></span>
+            </span>
+          </div>
+          <div class="nm-row">
+            <span>{c.energy}</span>
+            <span>
+              <span x-text="selected.data ? energyLabel(selected.data.energy) : '—'"></span>
+              <span class="nm-sep">/</span>
+              <span x-text="compared.data ? energyLabel(compared.data.energy) : '—'"></span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="nm-d-sec">
+        <div class="nm-d-k"><span>{c.shared}</span><span x-text="sharedBlocs.length"></span></div>
+        <div class="nm-chips" x-show="sharedBlocs.length">
+          <template x-for="b in sharedBlocs" :key="b">
+            <button type="button" class="nm-bchip" x-text="b" @mouseenter="bloc = b" @mouseleave="bloc = null"></button>
+          </template>
+        </div>
+        <p class="nm-note" x-show="!sharedBlocs.length">{c.none}</p>
+
+        <div class="nm-d-k nm-d-k--spaced"><span>{c.only} <span x-text="selected.name"></span></span></div>
+        <div class="nm-chips" x-show="onlyA.length">
+          <template x-for="b in onlyA" :key="b">
+            <button type="button" class="nm-bchip" x-text="b" @mouseenter="bloc = b" @mouseleave="bloc = null"></button>
+          </template>
+        </div>
+        <p class="nm-note" x-show="!onlyA.length">{c.none}</p>
+
+        <div class="nm-d-k nm-d-k--spaced"><span>{c.only} <span x-text="compared.name"></span></span></div>
+        <div class="nm-chips" x-show="onlyB.length">
+          <template x-for="b in onlyB" :key="b">
+            <button type="button" class="nm-bchip" x-text="b" @mouseenter="bloc = b" @mouseleave="bloc = null"></button>
+          </template>
+        </div>
+        <p class="nm-note" x-show="!onlyB.length">{c.none}</p>
+      </section>
+
+      <p class="nm-d-foot">{c.footnote}</p>
+    </div>
+  </template>
+</aside>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+  @use '../styles/breakpoints' as *;
+
+  .nm-dossier {
+    @include panel;
+    position: absolute;
+    top: var(--nm-top);
+    right: $edge;
+    bottom: calc(#{$edge} + var(--nm-dock-h));
+    width: $dossier;
+    z-index: 3;
+    overflow: auto;
+    transform: translateX(calc(100% + 1.5rem));
+    transition: transform 400ms $ease-out, width 350ms $ease-out;
+
+    &.is-open {
+      transform: none;
+    }
+
+    &.is-wide {
+      width: $dossier-wide;
+    }
+  }
+
+  .nm-d-head {
+    position: relative;
+    padding: 1.25rem 1.375rem 1.125rem;
+    border-bottom: 0.0625rem solid var(--athens);
+
+    h2 {
+      margin: 0.625rem 0 0.375rem;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 2.75rem;
+      line-height: 1;
+      letter-spacing: -0.015em;
+      color: var(--midnight);
+    }
+  }
+
+  .nm-d-cap {
+    color: var(--fiord);
+  }
+
+  .nm-x {
+    @include button-reset;
+    @include icon-button(2rem);
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
+    color: var(--regent);
+  }
+
+  .nm-d-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .nm-d-sec {
+    padding: 1.125rem 1.375rem;
+    border-bottom: 0.0625rem solid var(--athens);
+  }
+
+  .nm-d-k {
+    @include kicker;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+  }
+
+  .nm-d-k--spaced {
+    margin: 1rem 0 0.625rem;
+  }
+
+  .nm-facts {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .nm-fact {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .nm-fact-l {
+    font-size: $text-2xs;
+    color: var(--regent);
+  }
+
+  .nm-fact-v {
+    @include mono;
+    margin-top: 0.25rem;
+    font-weight: 500;
+    font-size: 1.1875rem;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .nm-fact-r {
+    margin-top: 0.125rem;
+    font-family: var(--font-mono);
+    font-size: $text-3xs;
+    color: var(--regent);
+  }
+
+  .nm-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nm-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 0.0625rem dashed var(--mystic);
+
+    &:last-child {
+      border: 0;
+    }
+
+    > span:first-child {
+      color: var(--fiord);
+    }
+  }
+
+  .nm-sep {
+    color: var(--regent);
+  }
+
+  .nm-pill {
+    font-size: $text-2xs;
+    font-weight: 500;
+    padding: 0.1875rem 0.5625rem;
+    border-radius: 999rem;
+
+    &.is-exporter {
+      background-color: color-mix(in srgb, var(--royal-blue) 13%, transparent);
+      color: var(--torea-bay);
+    }
+
+    &.is-balanced {
+      background-color: color-mix(in srgb, var(--periwinkle-gray) 13%, transparent);
+      color: var(--fiord);
+    }
+
+    &.is-importer {
+      background-color: color-mix(in srgb, var(--tonys-pink) 13%, transparent);
+      color: var(--paarl);
+    }
+  }
+
+  .nm-bchip {
+    @include button-reset;
+    display: inline-flex;
+    align-items: center;
+    height: 1.75rem;
+    padding: 0 0.6875rem;
+    border-radius: 0.5rem;
+    background-color: var(--athens);
+    font-size: $text-xs;
+    font-weight: 500;
+    color: var(--fiord);
+    transition: all 150ms;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--midnight);
+      color: white;
+    }
+  }
+
+  .nm-d-foot {
+    padding: 0.875rem 1.375rem 1.25rem;
+    font-size: $text-2xs;
+    color: var(--regent);
+    line-height: 1.5;
+  }
+
+  .nm-cmp-head {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.625rem;
+
+    > div {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    h3 {
+      margin: 0.375rem 0 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 2rem;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      color: var(--midnight);
+    }
+  }
+
+  .nm-who {
+    display: flex;
+    align-items: center;
+    gap: 0.4375rem;
+
+    i {
+      width: 0.5625rem;
+      height: 0.5625rem;
+      border-radius: 50%;
+    }
+
+    .is-a {
+      background-color: var(--mariner);
+    }
+
+    .is-b {
+      background-color: var(--flame-pea);
+    }
+  }
+
+  .nm-crow {
+    padding: 0.625rem 0;
+    border-bottom: 0.0625rem dashed var(--mystic);
+
+    &:last-child {
+      border: 0;
+    }
+  }
+
+  .nm-crow-h {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.4375rem;
+
+    > span:first-child {
+      color: var(--fiord);
+    }
+  }
+
+  .nm-ratio {
+    @include mono;
+    font-size: $text-2xs;
+    color: var(--regent);
+  }
+
+  .nm-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .nm-bar {
+    @include mono;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: $text-xs;
+
+    span {
+      flex: 0 0 5.25rem;
+      text-align: right;
+    }
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 0.25rem;
+      transition: width 500ms $ease-out;
+    }
+
+    &.is-a i {
+      background-color: var(--mariner);
+    }
+
+    &.is-b i {
+      background-color: var(--flame-pea);
+    }
+  }
+
+  .nm-bar-track {
+    flex: 1;
+    height: 0.4375rem;
+    border-radius: 0.25rem;
+    background-color: var(--athens);
+    overflow: hidden;
+  }
+
+  @include large {
+    .nm-dossier,
+    .nm-dossier.is-wide {
+      left: $edge;
+      width: auto;
+      top: 50%;
+    }
+  }
+</style>

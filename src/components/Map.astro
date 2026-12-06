@@ -1,5 +1,5 @@
 ---
-import "maplibre-gl/dist/maplibre-gl.css";
+import 'maplibre-gl/dist/maplibre-gl.css';
 
 interface Props {
   label: string;
@@ -8,16 +8,17 @@ interface Props {
 const { label } = Astro.props;
 ---
 
-<div class="map" x-ref="map" role="region" aria-label={label}></div>
+<div class="nm-map" x-ref="map" role="region" aria-label={label}></div>
 
 <style>
-  .map {
+  .nm-map {
     position: absolute;
     inset: 0;
     background-color: var(--link-water);
   }
 
-  .map.is-globe {
+  /* Space behind the globe, toggled by lib/map while the sphere is up */
+  .nm-map.is-globe {
     background-color: var(--zircon);
   }
 </style>

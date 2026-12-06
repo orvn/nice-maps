@@ -1,0 +1,157 @@
+---
+import cfg from '../content/map-style.json';
+
+type Option = { value: string; label: string };
+
+interface Props {
+  political_note: string;
+  no_data: string;
+  of: string;
+  countries: string;
+  source: string;
+  energies: Option[];
+}
+
+const { political_note, no_data, of, countries, source, energies } = Astro.props;
+const gradient = `linear-gradient(to right, ${cfg.scale.map((t) => `var(${t})`).join(', ')})`;
+---
+
+<div class="nm-legend">
+  <div class="nm-legend-top">
+    <b x-text="lensLabel"></b>
+    <span class="nm-kicker" x-text="legendTag"></span>
+  </div>
+
+  <template x-if="lensDef.kind === 'political'">
+    <div>
+      <div class="nm-legend-swatches">{cfg.palette.map((t) => <i style={`background: var(${t})`} />)}</div>
+      <div class="nm-legend-scale"><span>{political_note}</span></div>
+    </div>
+  </template>
+
+  <template x-if="lensDef.kind === 'cat'">
+    <div class="nm-legend-cats">
+      {
+        energies.map(({ value, label }) => (
+          <div>
+            <i class={`is-${value}`} />
+            {label}
+          </div>
+        ))
+      }
+      <div><i class="is-hatch"></i>{no_data}</div>
+    </div>
+  </template>
+
+  <template x-if="lensDef.kind === 'seq'">
+    <div>
+      <div class="nm-legend-grad" style={`background: ${gradient}`}></div>
+      <div class="nm-legend-scale">
+        <template x-for="t in legendScale"><span x-text="t"></span></template>
+      </div>
+      <div class="nm-legend-cats nm-legend-cats--after">
+        <div><i class="is-hatch"></i>{no_data}</div>
+      </div>
+    </div>
+  </template>
+
+  <div class="nm-legend-foot">
+    <span><span x-text="matches"></span> {of} <span x-text="total"></span> {countries}</span>
+    <span>{source}</span>
+  </div>
+</div>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+
+  .nm-legend {
+    @include panel;
+    width: 15.625rem;
+    padding: 0.8125rem 0.9375rem;
+  }
+
+  .nm-legend-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.5625rem;
+
+    b {
+      font-weight: 600;
+    }
+  }
+
+  .nm-legend-swatches {
+    display: flex;
+    gap: 0.25rem;
+
+    i {
+      flex: 1;
+      height: 0.875rem;
+      border-radius: 0.25rem;
+    }
+  }
+
+  .nm-legend-grad {
+    height: 0.5rem;
+    border-radius: 0.25rem;
+  }
+
+  .nm-legend-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.3125rem;
+    font-family: var(--font-mono);
+    font-size: $text-3xs;
+    color: var(--fiord);
+  }
+
+  .nm-legend-cats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: $text-sm;
+
+    div {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    i {
+      width: 0.875rem;
+      height: 0.875rem;
+      border-radius: 0.25rem;
+    }
+
+    .is-exporter {
+      background-color: var(--royal-blue);
+    }
+
+    .is-balanced {
+      background-color: var(--periwinkle-gray);
+    }
+
+    .is-importer {
+      background-color: var(--tonys-pink);
+    }
+
+    .is-hatch {
+      @include hatch;
+    }
+  }
+
+  .nm-legend-cats--after {
+    margin-top: 0.625rem;
+  }
+
+  .nm-legend-foot {
+    margin-top: 0.625rem;
+    padding-top: 0.5625rem;
+    border-top: 0.0625rem solid var(--athens);
+    display: flex;
+    justify-content: space-between;
+    font-size: $text-2xs;
+    color: var(--regent);
+  }
+</style>

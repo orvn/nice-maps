@@ -1,0 +1,272 @@
+---
+import FilterGroup from './FilterGroup.astro';
+import LensPicker from './LensPicker.astro';
+import RangeField from './RangeField.astro';
+
+type Option = { value: string; label: string };
+
+interface Props {
+  copy: {
+    lens_title: string;
+    region_title: string;
+    region_all: string;
+    measures_title: string;
+    min_pop: string;
+    min_gdp: string;
+    measures_note: string;
+    trade_title: string;
+    energy_label: string;
+    partner_label: string;
+    energies: Option[];
+    partners: string[];
+    of: string;
+    shown: string;
+    reset: string;
+  };
+  lenses: { id: string; label: string }[];
+  regions: { code: string; label: string }[];
+}
+
+const { copy, lenses, regions } = Astro.props;
+---
+
+<aside class="nm-filters" x-ref="filters" aria-label={copy.lens_title}>
+  <div class="nm-groups">
+    <FilterGroup id="lens" title={copy.lens_title} summary="lensLabel" active="false">
+      <LensPicker lenses={lenses} />
+    </FilterGroup>
+
+    <FilterGroup id="region" title={copy.region_title} summary="regionSummary" active="regionSel.length > 0">
+      <div class="nm-chips">
+        <button type="button" class="nm-chip" :class="{ 'is-on': !regionSel.length }" @click="clearRegions()">
+          {copy.region_all}
+        </button>
+        {
+          regions.map(({ code, label }) => (
+            <button
+              type="button"
+              class="nm-chip"
+              :class={`{ 'is-on': regionSel.includes('${code}') }`}
+              @click={`toggleRegion('${code}')`}
+            >
+              {label}
+              <span class="nm-chip-n" x-text={`regionCount('${code}')`} />
+            </button>
+          ))
+        }
+      </div>
+    </FilterGroup>
+
+    <FilterGroup id="measures" title={copy.measures_title} summary="measuresSummary" active="!!(popI || gdpI)">
+      <RangeField label={copy.min_pop} model="popI" value="popLabel" max={9} />
+      <RangeField label={copy.min_gdp} model="gdpI" value="gdpLabel" max={9} />
+      <p class="nm-note">{copy.measures_note}</p>
+    </FilterGroup>
+
+    <FilterGroup
+      id="trade"
+      title={copy.trade_title}
+      summary="tradeSummary"
+      active="energySel.length + partnerSel.length > 0"
+    >
+      <div class="nm-stack">
+        <span class="nm-kicker">{copy.energy_label}</span>
+        <div class="nm-chips">
+          {
+            copy.energies.map(({ value, label }) => (
+              <button
+                type="button"
+                class="nm-chip"
+                :class={`{ 'is-on': energySel.includes('${value}') }`}
+                @click={`toggleEnergy('${value}')`}
+              >
+                <i class={`nm-dot is-${value}`} />
+                {label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="nm-stack">
+        <span class="nm-kicker">{copy.partner_label}</span>
+        <div class="nm-chips">
+          {
+            copy.partners.map((p) => (
+              <button
+                type="button"
+                class="nm-chip"
+                :class={`{ 'is-on': partnerSel.includes('${p}') }`}
+                @click={`togglePartner('${p}')`}
+              >
+                {p}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </FilterGroup>
+  </div>
+
+  <div class="nm-filters-foot">
+    <span class="nm-kicker">
+      <span x-text="matches"></span> {copy.of} <span x-text="total"></span> {copy.shown}
+    </span>
+    <button type="button" class="nm-reset" @click="resetAll()">{copy.reset}</button>
+  </div>
+</aside>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+  @use '../styles/breakpoints' as *;
+
+  .nm-filters {
+    @include panel;
+    position: absolute;
+    left: $edge;
+    top: var(--nm-top);
+    bottom: $edge;
+    width: $rail;
+    padding: 0.375rem 1.125rem 1.125rem;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    z-index: 2;
+  }
+
+  .nm-filters-foot {
+    margin-top: auto;
+    padding-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nm-reset {
+    @include button-reset;
+    color: var(--mariner);
+    font-weight: 500;
+    font-size: $text-sm;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--torea-bay);
+    }
+  }
+
+  .nm-chip {
+    @include button-reset;
+    @include chip;
+  }
+
+  .nm-chip-n {
+    font-family: var(--font-mono);
+    font-size: $text-3xs;
+    color: var(--regent);
+
+    .is-on & {
+      color: var(--indigo);
+    }
+  }
+
+  .nm-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+
+    &.is-exporter {
+      background-color: var(--royal-blue);
+    }
+
+    &.is-balanced {
+      background-color: var(--periwinkle-gray);
+    }
+
+    &.is-importer {
+      background-color: var(--tonys-pink);
+    }
+  }
+
+  .nm-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  :global(.nm[data-layout='chips']) {
+    .nm-filters {
+      top: 4.5rem;
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      width: auto;
+      transform: translateX(-50%);
+      flex-direction: row;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      overflow: visible;
+      z-index: 3;
+    }
+
+    .nm-groups {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .nm-filters-foot {
+      margin: 0;
+      padding: 0 0 0 0.375rem;
+
+      .nm-kicker {
+        display: none;
+      }
+    }
+  }
+
+  :global(.nm[data-layout='dock']) {
+    .nm-filters {
+      top: auto;
+      left: $edge;
+      right: $edge;
+      bottom: $edge;
+      width: auto;
+      flex-direction: row;
+      align-items: stretch;
+      padding: 0.25rem 15.25rem 0.25rem 0.25rem;
+      overflow: visible;
+    }
+
+    .nm-groups {
+      flex: 1;
+      display: flex;
+      min-width: 0;
+    }
+
+    .nm-chip {
+      height: 1.6875rem;
+      font-size: $text-xs;
+      padding: 0 0.5625rem;
+    }
+
+    .nm-filters-foot,
+    .nm-note {
+      display: none;
+    }
+  }
+
+  @include large {
+    :global(.nm[data-layout='rail']) .nm-filters {
+      top: auto;
+      left: $edge;
+      right: $edge;
+      bottom: $edge;
+      width: auto;
+      max-height: 45vh;
+    }
+  }
+</style>

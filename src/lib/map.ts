@@ -4,7 +4,6 @@ import type {
   GeoJSONSource,
   LayerSpecification,
   LngLatBoundsLike,
-  PaddingOptions,
   StyleSpecification,
 } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
@@ -20,6 +19,13 @@ export interface MapHandlers {
   // Returns whether the feature is interactive, which drives the cursor
   onHover(key: string | null, x: number, y: number): boolean;
   onClick(key: string | null): void;
+}
+
+export interface Insets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
 }
 
 export interface FeaturePaint {
@@ -190,7 +196,7 @@ function buildStyle(settings: MapSettings): StyleSpecification {
 }
 
 // Keeps fit padding inside the viewport, which MapLibre otherwise rejects
-function safePadding(map: maplibregl.Map, p: PaddingOptions): PaddingOptions {
+function safePadding(map: maplibregl.Map, p: Insets): Insets {
   const { clientWidth: w, clientHeight: h } = map.getContainer();
   const kx = Math.min(1, (w - 120) / Math.max(1, p.left + p.right));
   const ky = Math.min(1, (h - 120) / Math.max(1, p.top + p.bottom));
@@ -313,7 +319,7 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
       });
     },
 
-    fit(bounds: Bounds[], padding: PaddingOptions) {
+    fit(bounds: Bounds[], padding: Insets) {
       map.fitBounds(unionBounds(bounds) as LngLatBoundsLike, {
         padding: safePadding(map, padding),
         maxZoom: cfg.focusMaxZoom,
@@ -321,11 +327,11 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
       });
     },
 
-    setPadding(padding: PaddingOptions) {
+    setPadding(padding: Insets) {
       map.setPadding(safePadding(map, padding));
     },
 
-    home(padding: PaddingOptions) {
+    home(padding: Insets) {
       map.flyTo({ center: cfg.center as LngLat, zoom: cfg.zoom, padding: safePadding(map, padding), duration: 800 });
     },
 

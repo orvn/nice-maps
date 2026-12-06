@@ -3,13 +3,15 @@ export interface Series {
   values: [number, number][];
 }
 
+export interface SparkColors {
+  area: string;
+  cursor: string;
+}
+
 export interface Spark {
   width: number;
   height: number;
-  area: string | null;
-  lines: { d: string; color: string }[];
-  markers: { x: number; y: number; color: string }[];
-  cursor: number;
+  markup: string;
 }
 
 type Pt = [number, number];
@@ -48,30 +50,37 @@ export function monotoneX(pts: Pt[]) {
   return d;
 }
 
-export function sparkline(series: Series[], year: number, log = false, width = 340, height = 86): Spark | null {
+// Built as markup since <template> elements cannot live inside an <svg>
+export function sparkline(
+  series: Series[],
+  year: number,
+  log: boolean,
+  colors: SparkColors,
+  width = 340,
+  height = 86,
+): Spark | null {
   const all = series.flatMap((s) => s.values.map((v) => v[1]));
   if (!all.length) return null;
   const lo = Math.min(...all);
   const hi = Math.max(...all);
   const x = (yr: number) => 3 + ((yr - 2000) / 24) * (width - 6);
   const y = log
-    ? (v: number) => height - 4 - ((Math.log(v) - Math.log(lo * 0.85)) / (Math.log(hi * 1.15) - Math.log(lo * 0.85))) * (height - 10)
+    ? (v: number) =>
+        height - 4 - ((Math.log(v) - Math.log(lo * 0.85)) / (Math.log(hi * 1.15) - Math.log(lo * 0.85))) * (height - 10)
     : (v: number) => height - 2 - (v / (hi * 1.1)) * (height - 8);
   const pts = (s: Series): Pt[] => s.values.map(([yr, v]) => [x(yr), y(v)]);
   const first = pts(series[0]);
-  const area =
+  const cursor = f(x(year));
+  const parts = [
     series.length === 1 && first.length
-      ? `${monotoneX(first)}L${f(first[first.length - 1][0])},${height - 2}L${f(first[0][0])},${height - 2}Z`
-      : null;
-  return {
-    width,
-    height,
-    area,
-    lines: series.map((s) => ({ d: monotoneX(pts(s)), color: s.color })),
-    markers: series.flatMap((s) => {
+      ? `<path d="${monotoneX(first)}L${f(first[first.length - 1][0])},${height - 2}L${f(first[0][0])},${height - 2}Z" fill="${colors.area}"/>`
+      : '',
+    `<line x1="${cursor}" x2="${cursor}" y1="2" y2="${height - 2}" stroke="${colors.cursor}" stroke-width="1" stroke-dasharray="2 3" opacity="0.45"/>`,
+    ...series.map((s) => `<path d="${monotoneX(pts(s))}" fill="none" stroke="${s.color}" stroke-width="1.8"/>`),
+    ...series.flatMap((s) => {
       const cur = s.values.find((v) => v[0] === year);
-      return cur ? [{ x: f(x(year)), y: f(y(cur[1])), color: s.color }] : [];
+      return cur ? [`<circle cx="${cursor}" cy="${f(y(cur[1]))}" r="4" fill="${s.color}" stroke="white" stroke-width="2"/>`] : [];
     }),
-    cursor: f(x(year)),
-  };
+  ];
+  return { width, height, markup: parts.join('') };
 }

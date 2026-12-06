@@ -1,0 +1,115 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  play: string;
+  pause: string;
+  ticks: string[];
+}
+
+const { play, pause, ticks } = Astro.props;
+---
+
+<div class="nm-yearbar">
+  <button type="button" class="nm-play" @click="togglePlay()" :aria-label={`playing ? '${pause}' : '${play}'`}>
+    <Icon name="play" x-show="!playing" />
+    <Icon name="pause" x-show="playing" x-cloak />
+  </button>
+  <div class="nm-year" x-text="year">2024</div>
+  <div class="nm-track">
+    <input
+      type="range"
+      min="2000"
+      max="2024"
+      step="1"
+      aria-label="Year"
+      x-model.number="year"
+      @input="stop()"
+      :style="{ '--p': ((year - 2000) / 24) * 100 + '%' }"
+    />
+    <div class="nm-ticks">{ticks.map((t) => <span>{t}</span>)}</div>
+  </div>
+</div>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+
+  .nm-yearbar {
+    @include panel;
+    flex: 0 1 28.75rem;
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .nm-play {
+    @include button-reset;
+    width: 2.125rem;
+    height: 2.125rem;
+    flex: none;
+    border-radius: 50%;
+    background-color: var(--midnight);
+    color: white;
+    display: grid;
+    place-items: center;
+    transition: transform 150ms;
+
+    &:hover {
+      transform: scale(1.06);
+    }
+  }
+
+  .nm-year {
+    @include mono;
+    font-weight: 500;
+    font-size: 1.625rem;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .nm-track {
+    flex: 1;
+    min-width: 7.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+
+    input {
+      @include range;
+    }
+  }
+
+  .nm-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: $cap;
+    color: var(--regent);
+  }
+
+  /* Dock layout: the bar sits in the dock's last column */
+  :global(.nm[data-layout='dock']) .nm-yearbar {
+    position: absolute;
+    right: calc(#{$edge} + 0.25rem);
+    bottom: calc(#{$edge} + 0.25rem);
+    width: 15rem;
+    height: calc(var(--nm-dock-h) - 1.5rem);
+    flex: none;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    z-index: 2;
+
+    .nm-ticks {
+      display: none;
+    }
+
+    .nm-year {
+      font-size: 1.125rem;
+    }
+  }
+</style>

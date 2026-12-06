@@ -1,0 +1,46 @@
+---
+interface Props {
+  name: string;
+  message: string;
+}
+
+const { name, message } = Astro.props;
+---
+
+<div class="nm-loading" :class="{ 'is-done': ready }" aria-live="polite">
+  <div>
+    <span class="nm-loading-name">{name}</span>
+    <span class="nm-kicker">{message}</span>
+  </div>
+</div>
+
+<style lang="scss">
+  .nm-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    display: grid;
+    place-items: center;
+    background-color: var(--zircon);
+    transition: opacity 500ms, visibility 500ms;
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.875rem;
+    }
+
+    &.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  }
+
+  .nm-loading-name {
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    color: var(--midnight);
+  }
+</style>

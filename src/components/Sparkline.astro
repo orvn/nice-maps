@@ -1,0 +1,33 @@
+---
+interface Props {
+  model: string;
+}
+
+const { model } = Astro.props;
+---
+
+<template x-if={model}>
+  <div class="nm-spark">
+    <svg :viewBox={`\`0 0 \${${model}.width} \${${model}.height}\``} x-html={`${model}.markup`}></svg>
+    <div class="nm-spark-scale"><span>2000</span><span>2012</span><span>2024</span></div>
+  </div>
+</template>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .nm-spark-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.3125rem;
+    font-family: var(--font-mono);
+    font-size: $text-3xs;
+    color: var(--fiord);
+  }
+</style>

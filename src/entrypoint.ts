@@ -11,30 +11,8 @@
  */
 
 import type { Alpine } from 'alpinejs';
-import cfg from './content/map-style.json';
-import type { PoliticalMap } from './lib/map';
+import { registerNiceMaps } from './lib/app';
 
 export default (Alpine: Alpine) => {
-  Alpine.data('politicalMap', () => {
-    // MapLibre objects live outside the reactive scope, proxying them is slow and breaks internals
-    let map: PoliticalMap | undefined;
-    let gone = false;
-
-    return {
-      globe: cfg.defaults.globe,
-
-      async init() {
-        // MapLibre is only fetched on pages that render the map
-        const { createPoliticalMap } = await import('./lib/map');
-        if (gone) return;
-        map = createPoliticalMap(this.$refs.map, this);
-        this.$watch('globe', () => map?.setGlobe());
-      },
-
-      destroy() {
-        gone = true;
-        map?.remove();
-      },
-    };
-  });
+  registerNiceMaps(Alpine);
 };

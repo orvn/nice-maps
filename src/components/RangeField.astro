@@ -1,0 +1,59 @@
+---
+interface Props {
+  label: string;
+  model: string;
+  value: string;
+  max: number;
+}
+
+const { label, model, value, max } = Astro.props;
+const id = `nm-range-${model}`;
+---
+
+<div class="nm-range">
+  <div class="nm-range-row">
+    <label for={id}>{label}</label>
+    <output for={id} class="nm-range-value" x-text={value}></output>
+  </div>
+  <input
+    id={id}
+    type="range"
+    min="0"
+    max={max}
+    step="1"
+    x-model.number={model}
+    :style={`{ '--p': (${model} / ${max}) * 100 + '%' }`}
+  />
+</div>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+
+  .nm-range {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .nm-range-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  label {
+    font-size: $text;
+    color: var(--midnight);
+  }
+
+  .nm-range-value {
+    @include mono;
+    font-weight: 500;
+    font-size: $text-sm;
+    color: var(--midnight);
+  }
+
+  input {
+    @include range;
+  }
+</style>

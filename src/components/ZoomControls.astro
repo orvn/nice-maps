@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  in: string;
+  out: string;
+  home: string;
+}
+
+const { in: zoomIn, out: zoomOut, home } = Astro.props;
+---
+
+<div class="nm-zoom">
+  <button type="button" @click="zoomIn()" aria-label={zoomIn}><Icon name="plus" /></button>
+  <button type="button" @click="zoomOut()" aria-label={zoomOut}><Icon name="minus" /></button>
+  <button type="button" @click="home()" aria-label={home}><Icon name="globe" /></button>
+</div>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+
+  .nm-zoom {
+    @include panel;
+    display: flex;
+    flex-direction: column;
+    padding: 0.25rem;
+  }
+
+  button {
+    @include button-reset;
+    @include icon-button;
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+interface Props {
+  hint: string;
+}
+
+const { hint } = Astro.props;
+---
+
+<div class="nm-tip" x-ref="tip" :class="{ 'is-on': hover }" :style="tipStyle()" x-cloak aria-hidden="true">
+  <b x-text="tipName"></b>
+  <div class="nm-tip-m" x-text="tipText"></div>
+  <div class="nm-tip-m nm-tip-hint" x-show="picking">{hint}</div>
+</div>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+
+  .nm-tip {
+    position: absolute;
+    z-index: 6;
+    pointer-events: none;
+    background-color: var(--midnight);
+    color: white;
+    border-radius: $radius-sm;
+    padding: 0.5rem 0.6875rem;
+    font-size: $text-xs;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 120ms;
+    box-shadow: 0 0.625rem 1.5rem -0.625rem color-mix(in srgb, var(--midnight) 50%, transparent);
+
+    &.is-on {
+      opacity: 1;
+    }
+
+    b {
+      display: block;
+      font-weight: 600;
+      font-size: $text;
+    }
+  }
+
+  .nm-tip-m {
+    margin-top: 0.125rem;
+    font-family: var(--font-mono);
+    color: var(--pigeon-post);
+  }
+
+  .nm-tip-hint {
+    color: var(--rose-bud);
+  }
+</style>

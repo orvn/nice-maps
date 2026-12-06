@@ -1,18 +1,76 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Map from '../components/Map.astro';
-import MapControls from '../components/MapControls.astro';
-import { loadGlobal, loadPage } from '../lib/content';
+import TopBar from '../components/TopBar.astro';
+import Filters from '../components/Filters.astro';
+import YearBar from '../components/YearBar.astro';
+import ZoomControls from '../components/ZoomControls.astro';
+import Legend from '../components/Legend.astro';
+import Dossier from '../components/Dossier.astro';
+import PickBanner from '../components/PickBanner.astro';
+import Tooltip from '../components/Tooltip.astro';
+import Palette from '../components/Palette.astro';
+import Loading from '../components/Loading.astro';
+import { loadData, loadGlobal, loadPage } from '../lib/content';
+import type { Dataset } from '../lib/dataset';
+import '../styles/app.scss';
+
+type Option = { value: string; label: string };
+
+interface HomeContent {
+  map_label: string;
+  loading: string;
+  top: {
+    search: string;
+    search_key: string;
+    view_label: string;
+    views: Option[];
+    layout_label: string;
+    layouts: Option[];
+  };
+  lenses: { id: string; label: string }[];
+  filters: {
+    lens_title: string;
+    region_title: string;
+    region_all: string;
+    measures_title: string;
+    min_pop: string;
+    min_gdp: string;
+    any: string;
+    measures_note: string;
+    trade_title: string;
+    energy_label: string;
+    partner_label: string;
+    energies: Option[];
+    partners: string[];
+    selected: string;
+    of: string;
+    shown: string;
+    reset: string;
+  };
+  timeline: { play: string; pause: string; ticks: string[] };
+  zoom: { in: string; out: string; home: string };
+  legend: { political_note: string; no_data: string; of: string; countries: string; source: string };
+  dossier: Record<string, string>;
+  pick: { prompt: string; cancel: string; hint: string };
+  palette: {
+    placeholder: string;
+    navigate: string;
+    open: string;
+    close: string;
+    no_matches: string;
+    featured: string[];
+    [key: string]: string | string[];
+  };
+  no_data_value: string;
+}
 
 const global = loadGlobal();
-const { meta, content } = loadPage('home');
-const c = content as {
-  map_label: string;
-  controls: {
-    heading: string;
-    globe_label: string;
-  };
-};
+const { meta, content: c } = loadPage<HomeContent>('home');
+const dataset = loadData<Dataset>('dataset');
+
+// Dataset and copy the Alpine component reads at runtime
+const payload = JSON.stringify({ dataset, copy: c }).replace(/</g, '\\u003c');
 
 const jsonLD = {
   '@context': 'https://schema.org',
@@ -24,24 +82,37 @@ const jsonLD = {
 };
 ---
 
-<BaseLayout
-  title={meta.title ?? undefined}
-  description={meta.description}
-  ogImage={meta.og_image}
-  jsonLD={jsonLD}
-  fullscreen
->
-  <section class="map-app" x-data="politicalMap">
-    <Map label={c.map_label} />
-    <MapControls {...c.controls} />
-  </section>
-</BaseLayout>
+<BaseLayout title={meta.title ?? undefined} description={meta.description} ogImage={meta.og_image} jsonLD={jsonLD} bare>
+  <div
+    class="nm"
+    x-data="niceMaps"
+    data-layout="rail"
+    :data-layout="layout"
+    :class="{ 'has-dossier': sel, 'is-ready': ready }"
+    :style="{ '--nm-dock-h': dockH + 'px', '--nm-doss-w': sel ? (cmp ? '29.75rem' : '25rem') : '0rem' }"
+    @keydown.window.meta.k.prevent="togglePalette()"
+    @keydown.window.ctrl.k.prevent="togglePalette()"
+    @keydown.window.slash="onSlash($event)"
+    @keydown.window.escape="onEscape()"
+  >
+    <script is:inline type="application/json" x-ref="payload" set:html={payload} />
 
-<style>
-  .map-app {
-    position: relative;
-    isolation: isolate;
-    flex: 1;
-    min-height: 0;
-  }
-</style>
+    <Map label={c.map_label} />
+    <TopBar name={global.name} {...c.top} />
+    <Filters copy={c.filters} lenses={c.lenses} regions={dataset.regions} />
+
+    <div class="nm-tray">
+      <YearBar {...c.timeline} />
+      <div class="nm-rstack">
+        <ZoomControls {...c.zoom} />
+        <Legend {...c.legend} energies={c.filters.energies} />
+      </div>
+    </div>
+
+    <Dossier copy={c.dossier} />
+    <PickBanner {...c.pick} />
+    <Tooltip hint={c.pick.hint} />
+    <Palette {...c.palette} />
+    <Loading name={global.name} message={c.loading} />
+  </div>
+</BaseLayout>

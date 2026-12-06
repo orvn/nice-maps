@@ -1,0 +1,116 @@
+---
+import Icon from './Icon.astro';
+import Segmented from './Segmented.astro';
+
+type Option = { value: string; label: string };
+
+interface Props {
+  name: string;
+  search: string;
+  search_key: string;
+  view_label: string;
+  views: Option[];
+  layout_label: string;
+  layouts: Option[];
+}
+
+const { name, search, search_key, view_label, views, layout_label, layouts } = Astro.props;
+---
+
+<header class="nm-top" x-ref="top">
+  <a href="/" class="nm-brand">{name}</a>
+  <button type="button" class="nm-search" @click="openPalette()">
+    <Icon name="search" size={15} />
+    <span class="nm-search-text">{search}</span>
+    <kbd>{search_key}</kbd>
+  </button>
+  <Segmented caption={view_label} options={views} model="globe ? 'globe' : 'flat'" action="setView" />
+  <Segmented caption={layout_label} options={layouts} model="layout" action="setLayout" />
+</header>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+  @use '../styles/breakpoints' as *;
+
+  .nm-top {
+    position: absolute;
+    top: $edge;
+    left: $edge;
+    right: $edge;
+    height: $bar;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    z-index: 4;
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+  }
+
+  .nm-brand {
+    @include panel;
+    display: flex;
+    align-items: center;
+    height: $bar;
+    flex: none;
+    padding: 0 1rem;
+    font-family: var(--font-serif);
+    font-size: 1.5625rem;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    color: var(--midnight);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nm-search {
+    @include button-reset;
+    @include panel;
+    height: $bar;
+    flex: 0 1 26.25rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0 0.625rem 0 1rem;
+    color: var(--regent);
+    text-align: left;
+    transition: color 200ms;
+
+    &:hover {
+      color: var(--fiord);
+    }
+  }
+
+  .nm-search-text {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @include xl {
+    .nm-search-text {
+      display: none;
+    }
+
+    .nm-search {
+      flex: 0 0 auto;
+    }
+  }
+
+  @include large {
+    .nm-top {
+      flex-wrap: wrap;
+      height: auto;
+      gap: 0.5rem;
+    }
+
+    .nm-brand {
+      font-size: 1.25rem;
+      height: 2.5rem;
+    }
+  }
+</style>

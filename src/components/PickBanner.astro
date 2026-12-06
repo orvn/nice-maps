@@ -1,0 +1,54 @@
+---
+interface Props {
+  prompt: string;
+  cancel: string;
+  [key: string]: unknown;
+}
+
+const { prompt, cancel } = Astro.props;
+---
+
+<div class="nm-pick" :class="{ 'is-on': picking }" x-cloak role="status">
+  <span class="nm-pick-dot" aria-hidden="true"></span>
+  <span>{prompt} <b x-text="selected?.name"></b></span>
+  <button type="button" class="btn btn-outline" @click="cancelPick()">{cancel} <kbd>Esc</kbd></button>
+</div>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+
+  .nm-pick {
+    @include panel;
+    position: absolute;
+    left: 50%;
+    top: var(--nm-top);
+    transform: translate(-50%, -0.5rem);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem 0.625rem 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms, transform 250ms;
+
+    &.is-on {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    b {
+      font-weight: 600;
+    }
+  }
+
+  .nm-pick-dot {
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border-radius: 50%;
+    background-color: var(--flame-pea);
+    box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--flame-pea) 18%, transparent);
+    animation: nm-pulse 1.4s infinite;
+  }
+</style>

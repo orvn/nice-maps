@@ -1,0 +1,131 @@
+---
+interface Props {
+  placeholder: string;
+  navigate: string;
+  open: string;
+  close: string;
+  no_matches: string;
+  [key: string]: unknown;
+}
+
+const { placeholder, navigate, open, close, no_matches } = Astro.props;
+---
+
+<div class="nm-pal" x-show="palOpen" x-cloak @click.self="closePalette()">
+  <div class="nm-pal-box" role="dialog" aria-modal="true" aria-label={placeholder}>
+    <input
+      x-ref="palIn"
+      type="text"
+      placeholder={placeholder}
+      autocomplete="off"
+      x-model="palQuery"
+      @input="palIndex = 0"
+      @keydown.down.prevent="palMove(1)"
+      @keydown.up.prevent="palMove(-1)"
+      @keydown.enter.prevent="palRun()"
+    />
+    <ul role="listbox">
+      <template x-for="(it, i) in palItems" :key="it.type + it.label">
+        <li role="option" :class="{ 'is-on': i === palIndex }" :aria-selected="i === palIndex" @mousemove="palIndex = i" @click="palRun(i)">
+          <span class="nm-pal-type" x-text="it.type"></span>
+          <span x-text="it.label"></span>
+          <span class="nm-pal-hint" x-text="it.hint"></span>
+        </li>
+      </template>
+      <li class="nm-pal-empty" x-show="!palItems.length">{no_matches}</li>
+    </ul>
+    <div class="nm-pal-foot">
+      <span><kbd>↑↓</kbd> {navigate}</span>
+      <span><kbd>↵</kbd> {open}</span>
+      <span><kbd>esc</kbd> {close}</span>
+    </div>
+  </div>
+</div>
+
+<style lang="scss">
+  @use '../styles/ui' as *;
+
+  .nm-pal {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 14vh;
+    background-color: color-mix(in srgb, var(--midnight) 18%, transparent);
+  }
+
+  .nm-pal-box {
+    @include panel;
+    width: 35rem;
+    max-width: calc(100vw - 2rem);
+    overflow: hidden;
+    animation: nm-pop 180ms ease;
+  }
+
+  input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    padding: 1.125rem 1.25rem;
+    border-bottom: 0.0625rem solid var(--athens);
+    background: transparent;
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    color: var(--midnight);
+
+    &::placeholder {
+      color: var(--regent);
+    }
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.375rem;
+    max-height: 23.75rem;
+    overflow: auto;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.5625rem;
+    cursor: pointer;
+
+    &.is-on {
+      background-color: var(--solitude);
+    }
+  }
+
+  .nm-pal-type {
+    @include kicker;
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+    width: 3.875rem;
+    flex: none;
+  }
+
+  .nm-pal-hint {
+    margin-left: auto;
+    color: var(--regent);
+    font-size: $text-xs;
+  }
+
+  .nm-pal-empty {
+    color: var(--regent);
+    cursor: default;
+  }
+
+  .nm-pal-foot {
+    display: flex;
+    gap: 1rem;
+    padding: 0.625rem 1rem;
+    border-top: 0.0625rem solid var(--athens);
+    font-size: $text-2xs;
+    color: var(--regent);
+  }
+</style>
