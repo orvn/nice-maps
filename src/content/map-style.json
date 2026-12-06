@@ -4,14 +4,26 @@
   "zoom": 1.5,
   "minZoom": 1,
   "maxZoom": 8,
+  "focusMaxZoom": 5,
+  "flyDuration": 1000,
   "globeTransition": 800,
   "nearDegrees": 1,
   "fillOpacity": 1,
+  "dimOpacity": 0.25,
+  "graticuleStep": 10,
   "oceanColor": "--link-water",
+  "graticuleColor": "--tropical-blue",
+  "graticuleWidth": 0.6,
   "borderColor": "white",
   "borderWidth": 1,
   "coastColor": "--steel-blue",
   "coastWidth": 3,
+  "hoverColor": "--torea-bay",
+  "selectColor": "--midnight",
+  "compareColors": ["--mariner", "--flame-pea"],
+  "mutedColor": "--mercury",
+  "antarcticaColor": "--porcelain",
+  "hatch": ["--catskill-white", "--hawkes-blue"],
   "palette": [
     "--periwinkle",
     "--powder-blue",
@@ -20,6 +32,12 @@
     "--desert-sand",
     "--surf-crest"
   ],
+  "scale": ["--zumthor", "--sail", "--portage", "--royal-blue", "--torea-bay"],
+  "energy": {
+    "exporter": "--royal-blue",
+    "balanced": "--periwinkle-gray",
+    "importer": "--tonys-pink"
+  },
   "defaults": {
     "globe": false
   }

@@ -38,3 +38,7 @@ export function loadGlobal(): GlobalContent {
 export function loadPage<C = Record<string, unknown>>(name: string): PageContent<C> {
   return decode(readToon(`${name}.toon`)) as unknown as PageContent<C>;
 }
+
+export function loadData<T = Record<string, unknown>>(name: string): T {
+  return decode(readToon(`${name}.toon`)) as unknown as T;
+}

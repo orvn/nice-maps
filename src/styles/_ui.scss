@@ -1,0 +1,85 @@
+// Sizes and mixins shared by the map app components
+// Usage: @use '../styles/ui' as *;
+
+$text: 0.8125rem;       // 13px, app base
+$text-sm: 0.78125rem;   // 12.5px
+$text-xs: 0.75rem;      // 12px
+$text-2xs: 0.71875rem;  // 11.5px
+$text-3xs: 0.6875rem;   // 11px
+$cap: 0.65625rem;       // 10.5px, mono kickers
+
+$edge: 1rem;            // gap between floating panels and the viewport
+$bar: 2.875rem;         // top bar controls
+$radius: 0.875rem;
+$radius-sm: 0.625rem;
+$rail: 18.5rem;
+$dossier: 24rem;
+$dossier-wide: 28.75rem;
+
+$ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+@mixin panel {
+  background-color: rgb(255 255 255 / 0.95);
+  backdrop-filter: blur(0.875rem) saturate(1.4);
+  -webkit-backdrop-filter: blur(0.875rem) saturate(1.4);
+  border: 0.0625rem solid color-mix(in srgb, var(--midnight) 7%, transparent);
+  border-radius: $radius;
+  box-shadow:
+    0 0.0625rem 0.125rem color-mix(in srgb, var(--midnight) 5%, transparent),
+    0 0.625rem 1.875rem -0.875rem color-mix(in srgb, var(--midnight) 22%, transparent);
+}
+
+@mixin kicker {
+  font-family: var(--font-mono);
+  font-size: $cap;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--regent);
+}
+
+@mixin mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@mixin chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.875rem;
+  padding: 0 0.6875rem;
+  border: 0.0625rem solid var(--mystic);
+  border-radius: 999rem;
+  background-color: white;
+  color: var(--fiord);
+  font-size: $text-sm;
+  white-space: nowrap;
+  transition: all 180ms ease;
+
+  &:hover {
+    border-color: var(--periwinkle-gray);
+    color: var(--midnight);
+  }
+
+  &.is-on {
+    background-color: var(--solitude);
+    border-color: var(--spindle);
+    color: var(--torea-bay);
+  }
+}
+
+@mixin icon-button($size: 2.125rem) {
+  display: grid;
+  place-items: center;
+  width: $size;
+  height: $size;
+  border-radius: 0.5625rem;
+  color: var(--fiord);
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover {
+    background-color: var(--athens);
+    color: var(--midnight);
+  }
+}

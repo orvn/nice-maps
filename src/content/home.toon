@@ -7,6 +7,119 @@ options: null
 
 content:
   map_label: World map
-  controls:
-    heading: Map settings
-    globe_label: Globe view
+  loading: Loading boundaries
+  top:
+    search: Search countries, lenses, actions
+    search_key: ⌘K
+    view_label: View
+    views[2]{value,label}:
+      flat,Flat
+      globe,Globe
+    layout_label: Layout
+    layouts[3]{value,label}:
+      rail,Rail
+      chips,Chips
+      dock,Dock
+  lenses[6]{id,label}:
+    political,Political
+    pop,Population
+    gdp,GDP
+    gdppc,GDP per capita
+    exports,Exports
+    energy,Energy balance
+  filters:
+    lens_title: Colour by
+    region_title: Region
+    region_all: All
+    measures_title: Population & GDP
+    min_pop: Min population
+    min_gdp: Min GDP
+    any: Any
+    measures_note: Evaluated against the year on the timeline. Countries without figures drop out while active.
+    trade_title: Trade & energy
+    energy_label: Energy position
+    partner_label: Top trade partner
+    energies[3]{value,label}:
+      exporter,Net exporter
+      balanced,Balanced
+      importer,Net importer
+    partners[4]: China,United States,Germany,Other
+    selected: selected
+    of: of
+    shown: shown
+    reset: Reset all
+  timeline:
+    play: Play
+    pause: Pause
+    ticks[5]: 2000,2006,2012,2018,2024
+  zoom:
+    in: Zoom in
+    out: Zoom out
+    home: Reset view
+  legend:
+    political_note: No two neighbours share a colour
+    no_data: Not in dataset
+    of: of
+    countries: countries
+    source: Illustrative data
+  dossier:
+    territory: Territory
+    capital: Capital
+    compare: Compare
+    focus: Focus
+    close: Close
+    key_figures: Key figures
+    population: Population
+    gdp: GDP
+    per_capita: Per capita
+    exports: Exports
+    rank_of: of
+    gdp_series: GDP, 2000–2024
+    since: since 2000
+    trade: Trade & energy
+    top_partner: Top trade partner
+    energy_position: Energy position
+    primary_source: Primary source
+    regional: Regional
+    memberships: Memberships
+    hover_to_map: Hover to map
+    no_memberships: Not a member of the tracked blocs.
+    no_data_before: Figures for
+    no_data_after: aren't in this dataset yet. Boundaries, region and memberships are shown.
+    footnote: Rounded, illustrative figures. Values between 2000 and 2024 are interpolated from benchmark years; exports and energy reflect 2024.
+    compare_title: Compare
+    end_compare: End compare
+    swap: Swap
+    change: Change
+    log_scale: log scale
+    top_partner_short: Top partner
+    energy: Energy
+    shared: Shared memberships
+    only: Only
+    none: None
+  pick:
+    prompt: Pick a country to compare with
+    cancel: Cancel
+    hint: Click to compare
+  palette:
+    placeholder: Search countries, lenses, actions…
+    navigate: navigate
+    open: open
+    close: close
+    no_matches: No matches
+    type_country: Country
+    type_view: View
+    type_action: Action
+    type_lens: Lens
+    type_layout: Layout
+    to_globe: Switch to globe
+    to_flat: Switch to flat map
+    compare_before: Compare
+    compare_after: with…
+    colour_by: Colour by
+    reset_filters: Reset all filters
+    reset_view: Reset view
+    play: Play timeline 2000–2024
+    layout: Layout
+    featured[5]: United States,China,India,Germany,Brazil
+  no_data_value: No data

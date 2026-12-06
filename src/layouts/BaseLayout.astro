@@ -14,6 +14,8 @@ interface Props {
   noindex?: boolean;
   /** Viewport-filling page: no footer, main fills the space under the header */
   fullscreen?: boolean;
+  /** App page: no header or footer, main fills the viewport */
+  bare?: boolean;
   /**
    * JSON-LD structured data object. Serialised into a <script type="application/ld+json">.
    * Should be developer-supplied data only — never pass raw user input here.
@@ -27,6 +29,7 @@ const {
   ogImage,
   noindex = false,
   fullscreen = false,
+  bare = false,
   jsonLD,
 } = Astro.props;
 
@@ -66,13 +69,13 @@ const canonicalURL = Astro.site
     <!-- Skip-to-content — first focusable element, visible on keyboard focus -->
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <Header />
+    {!bare && <Header />}
 
-    <main id="main-content" tabindex="-1" class:list={{ fullscreen }}>
+    <main id="main-content" tabindex="-1" class:list={{ fullscreen, bare }}>
       <slot />
     </main>
 
-    {!fullscreen && <Footer />}
+    {!fullscreen && !bare && <Footer />}
 
     <script>
       document.addEventListener("click", (e) => {
@@ -100,5 +103,10 @@ const canonicalURL = Astro.site
     display: flex;
     flex-direction: column;
     height: calc(100svh - var(--header-height));
+  }
+
+  main.bare {
+    height: 100svh;
+    overflow: hidden;
   }
 </style>

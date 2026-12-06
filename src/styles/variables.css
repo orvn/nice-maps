@@ -13,6 +13,17 @@
    --athens: #eef1f6;
    --zircon: #f3f6fa;
    --flame-pea: #d9603f;
+   --zumthor: #eef3fc;
+   --sail: #bfd2f5;
+   --portage: #7fa2ec;
+   --royal-blue: #3a68db;
+   --periwinkle-gray: #c3cee6;
+   --tonys-pink: #ee9f82;
+   --indigo: #5476c9;
+   --cloud-burst: #1d2d52;
+   --pigeon-post: #afc0e4;
+   --rose-bud: #f4b29c;
+   --paarl: #a2442a;
   
    --link-water: #dcebf8;
    --steel-blue: #3d86c6;
@@ -35,11 +46,12 @@
      Typography
   -------------------------------------------------------------------------- */
 
-   /* Sample fonts */
-   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+   /* Self-hosted, see @font-face in global.scss */
+   --font-sans: 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
       Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
-   --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo,
+   --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo,
       Consolas, 'DejaVu Sans Mono', monospace;
+   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 
    /* Type scale, stepped down at the large breakpoint in global.scss */
    --text-xs: 0.875rem;
