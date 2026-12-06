@@ -14,7 +14,7 @@ content:
     border_width_label: Border width
     ocean_label: Ocean color
     themes[4]{value,label}:
-      rainbow,Rainbow
+      pastel,Pastel
       monochrome,Monochrome
       random,Random
       blue,Blue

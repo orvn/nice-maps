@@ -5,26 +5,26 @@
   "minZoom": 1,
   "maxZoom": 8,
   "nearDegrees": 1,
-  "palette": [
-    "hsl(0, 70%, 50%)",
-    "hsl(45, 70%, 50%)",
-    "hsl(90, 70%, 50%)",
-    "hsl(135, 70%, 50%)",
-    "hsl(180, 70%, 50%)",
-    "hsl(225, 70%, 50%)",
-    "hsl(270, 70%, 50%)",
-    "hsl(315, 70%, 50%)"
-  ],
-  "fillOpacity": 0.7,
+  "fillOpacity": 1,
   "borderColor": "#ffffff",
+  "coastColor": "#5795cc",
+  "coastWidth": 3,
+  "palette": [
+    "#c3cff6",
+    "#b3deee",
+    "#d8cbf3",
+    "#f2dfa9",
+    "#edc5ae",
+    "#d6e5d0"
+  ],
   "themeColors": {
     "monochrome": "#cccccc",
     "blue": "#4a90e2"
   },
   "defaults": {
-    "colorTheme": "rainbow",
+    "colorTheme": "pastel",
     "showBorders": true,
     "borderWidth": 1,
-    "oceanColor": "#aadaff"
+    "oceanColor": "#dceaf8"
   }
 }

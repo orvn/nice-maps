@@ -4,7 +4,7 @@ import type { FeatureCollection } from 'geojson';
 import cfg from '../content/map-style.json';
 import colors from '../content/greedy-colors.json';
 
-export type ColorTheme = 'rainbow' | 'monochrome' | 'random' | 'blue';
+export type ColorTheme = 'pastel' | 'monochrome' | 'random' | 'blue';
 
 export interface MapSettings {
   colorTheme: ColorTheme;
@@ -19,6 +19,7 @@ const SOURCE = 'countries';
 const OCEAN = 'ocean';
 const FILL = 'countries-fill';
 const LINE = 'countries-line';
+const COAST = 'coast';
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
@@ -26,13 +27,13 @@ const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 // so copy:maplibre puts the worker in public/vendor
 maplibregl.setWorkerUrl('/vendor/maplibre/maplibre-gl-worker.mjs');
 
-const RAINBOW: ExpressionSpecification = ['to-color', ['at', ['get', 'ci'], ['literal', cfg.palette]]];
+const PASTEL: ExpressionSpecification = ['to-color', ['at', ['get', 'ci'], ['literal', cfg.palette]]];
 const RANDOM: ExpressionSpecification = ['get', 'random'];
 
 function fillColor(theme: ColorTheme) {
   switch (theme) {
-    case 'rainbow':
-      return RAINBOW;
+    case 'pastel':
+      return PASTEL;
     case 'random':
       return RANDOM;
     default:
@@ -75,6 +76,14 @@ function buildStyle(settings: MapSettings): StyleSpecification {
         id: OCEAN,
         type: 'background',
         paint: { 'background-color': settings.oceanColor },
+      },
+      // Under the fills, so only the outer half shows and reads as a coastline
+      {
+        id: COAST,
+        type: 'line',
+        source: SOURCE,
+        layout: { 'line-join': 'round' },
+        paint: { 'line-color': cfg.coastColor, 'line-width': cfg.coastWidth },
       },
       {
         id: FILL,
