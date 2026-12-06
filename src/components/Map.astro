@@ -1,5 +1,5 @@
 ---
-import 'maplibre-gl/dist/maplibre-gl.css';
+import "maplibre-gl/dist/maplibre-gl.css";
 
 interface Props {
   label: string;
@@ -8,7 +8,7 @@ interface Props {
 const { label } = Astro.props;
 ---
 
-<div class="map" x-ref="map" :class="{ globe }" role="region" aria-label={label}></div>
+<div class="map" x-ref="map" role="region" aria-label={label}></div>
 
 <style>
   .map {
@@ -17,8 +17,7 @@ const { label } = Astro.props;
     background-color: var(--link-water);
   }
 
-  /* Space behind the globe */
-  .map.globe {
+  .map.is-globe {
     background-color: var(--zircon);
   }
 </style>

@@ -1,10 +1,5 @@
 import * as maplibregl from 'maplibre-gl';
-import type {
-  ExpressionSpecification,
-  GeoJSONSource,
-  ProjectionSpecification,
-  StyleSpecification,
-} from 'maplibre-gl';
+import type { ExpressionSpecification, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import cfg from '../content/map-style.json';
 import colors from '../content/greedy-colors.json';
@@ -20,12 +15,27 @@ const OCEAN = 'ocean';
 const FILL = 'countries-fill';
 const LINE = 'countries-line';
 const COAST = 'coast';
+const GLOBE_CLASS = 'is-globe';
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 // MapLibre resolves its worker next to its own module URL, which breaks once bundled,
 // so copy:maplibre puts the worker in public/vendor
 maplibregl.setWorkerUrl('/vendor/maplibre/maplibre-gl-worker.mjs');
+
+// The projection follows the `globe` global state, 0 flat to 1 sphere, so the toggle can
+// animate it without rebuilding the projection
+const PROJECTION: ExpressionSpecification = [
+  'interpolate',
+  ['linear'],
+  ['global-state', 'globe'],
+  0,
+  'mercator',
+  1,
+  'vertical-perspective',
+];
+
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 // Colours in map-style.json are CSS variables from styles/variables.css or plain CSS colours
 function cssColor(name: string) {
@@ -38,8 +48,8 @@ function fillColor(): ExpressionSpecification {
   return ['to-color', ['at', ['get', 'ci'], ['literal', cfg.palette.map(cssColor)]]];
 }
 
-function projection({ globe }: MapSettings): ProjectionSpecification {
-  return { type: globe ? 'globe' : 'mercator' };
+function globeState({ globe }: MapSettings) {
+  return globe ? 1 : 0;
 }
 
 async function loadCountries() {
@@ -55,7 +65,8 @@ async function loadCountries() {
 function buildStyle(settings: MapSettings): StyleSpecification {
   return {
     version: 8,
-    projection: projection(settings),
+    state: { globe: { default: globeState(settings) } },
+    projection: { type: PROJECTION },
     sources: { [SOURCE]: { type: 'geojson', data: EMPTY } },
     layers: [
       {
@@ -106,17 +117,38 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
     attributionControl: false,
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+  container.classList.toggle(GLOBE_CLASS, settings.globe);
 
   let loaded = false;
   let removed = false;
+  let frame = 0;
+  let morph = globeState(settings);
 
-  const paintGlobe = () => map.setProjection(projection(settings));
+  // Eases the projection from wherever it is to the setting, the class keeps the space
+  // colour behind the sphere until it is flat again
+  const paintGlobe = (animate: boolean) => {
+    cancelAnimationFrame(frame);
+    const from = morph;
+    const to = globeState(settings);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ms = animate && !reduced ? cfg.globeTransition : 0;
+    const start = performance.now();
+    container.classList.add(GLOBE_CLASS);
+    const step = (now: number) => {
+      const p = ms ? Math.min(1, (now - start) / ms) : 1;
+      morph = from + (to - from) * easeInOut(p);
+      map.setGlobalStateProperty('globe', morph);
+      if (p < 1) frame = requestAnimationFrame(step);
+      else if (!to) container.classList.remove(GLOBE_CLASS);
+    };
+    step(start);
+  };
 
   const ready = Promise.all([loadCountries(), map.once('load')]).then(([data]) => {
     if (removed) return;
     (map.getSource(SOURCE) as GeoJSONSource).setData(data);
     loaded = true;
-    paintGlobe();
+    paintGlobe(false);
   });
 
   return {
@@ -124,11 +156,12 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
     ready,
 
     setGlobe() {
-      if (loaded) paintGlobe();
+      if (loaded) paintGlobe(true);
     },
 
     remove() {
       removed = true;
+      cancelAnimationFrame(frame);
       map.remove();
     },
   };
