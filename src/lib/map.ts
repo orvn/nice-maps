@@ -1,5 +1,10 @@
 import * as maplibregl from 'maplibre-gl';
-import type { ExpressionSpecification, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
+import type {
+  ExpressionSpecification,
+  GeoJSONSource,
+  ProjectionSpecification,
+  StyleSpecification,
+} from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import cfg from '../content/map-style.json';
 import colors from '../content/greedy-colors.json';
@@ -11,6 +16,7 @@ export interface MapSettings {
   showBorders: boolean;
   borderWidth: number;
   oceanColor: string;
+  globe: boolean;
 }
 
 export type PoliticalMap = ReturnType<typeof createPoliticalMap>;
@@ -45,6 +51,10 @@ function lineWidth({ showBorders, borderWidth }: MapSettings) {
   return showBorders ? borderWidth : 0;
 }
 
+function projection({ globe }: MapSettings): ProjectionSpecification {
+  return { type: globe ? 'globe' : 'mercator' };
+}
+
 function randomHex() {
   return '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0');
 }
@@ -70,6 +80,7 @@ async function loadCountries() {
 function buildStyle(settings: MapSettings): StyleSpecification {
   return {
     version: 8,
+    projection: projection(settings),
     sources: { [SOURCE]: { type: 'geojson', data: EMPTY } },
     layers: [
       {
@@ -128,6 +139,7 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
   const paintTheme = () => map.setPaintProperty(FILL, 'fill-color', fillColor(settings.colorTheme));
   const paintBorders = () => map.setPaintProperty(LINE, 'line-width', lineWidth(settings));
   const paintOcean = () => map.setPaintProperty(OCEAN, 'background-color', settings.oceanColor);
+  const paintGlobe = () => map.setProjection(projection(settings));
 
   const ready = Promise.all([loadCountries(), map.once('load')]).then(([countries]) => {
     if (removed) return;
@@ -136,6 +148,7 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
     paintTheme();
     paintBorders();
     paintOcean();
+    paintGlobe();
   });
 
   return {
@@ -157,6 +170,10 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
 
     setOcean() {
       if (data) paintOcean();
+    },
+
+    setGlobe() {
+      if (data) paintGlobe();
     },
 
     remove() {

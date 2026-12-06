@@ -13,6 +13,7 @@ content:
     borders_label: Show borders
     border_width_label: Border width
     ocean_label: Ocean color
+    globe_label: Globe view
     themes[4]{value,label}:
       pastel,Pastel
       monochrome,Monochrome

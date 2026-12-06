@@ -25,6 +25,7 @@ export default (Alpine: Alpine) => {
       showBorders: cfg.defaults.showBorders,
       borderWidth: cfg.defaults.borderWidth,
       oceanColor: cfg.defaults.oceanColor,
+      globe: cfg.defaults.globe,
 
       async init() {
         // MapLibre is only fetched on pages that render the map
@@ -35,6 +36,7 @@ export default (Alpine: Alpine) => {
         this.$watch('showBorders', () => map?.setBorders());
         this.$watch('borderWidth', () => map?.setBorders());
         this.$watch('oceanColor', () => map?.setOcean());
+        this.$watch('globe', () => map?.setGlobe());
       },
 
       destroy() {

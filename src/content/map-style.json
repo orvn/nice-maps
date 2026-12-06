@@ -25,6 +25,7 @@
     "colorTheme": "pastel",
     "showBorders": true,
     "borderWidth": 1,
-    "oceanColor": "#dceaf8"
+    "oceanColor": "#dceaf8",
+    "globe": false
   }
 }

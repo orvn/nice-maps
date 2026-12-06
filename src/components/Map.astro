@@ -8,10 +8,11 @@ interface Props {
 const { label } = Astro.props;
 ---
 
+<!-- Space behind the globe falls back to the CSS background -->
 <div
   class="map"
   x-ref="map"
-  :style="{ backgroundColor: oceanColor }"
+  :style="{ backgroundColor: globe ? '' : oceanColor }"
   role="region"
   aria-label={label}
 ></div>

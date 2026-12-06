@@ -5,6 +5,7 @@ interface Props {
   borders_label: string;
   border_width_label: string;
   ocean_label: string;
+  globe_label: string;
   themes: Array<{ value: string; label: string }>;
 }
 
@@ -14,6 +15,7 @@ const {
   borders_label,
   border_width_label,
   ocean_label,
+  globe_label,
   themes,
 } = Astro.props;
 ---
@@ -52,6 +54,13 @@ const {
   <div class="field">
     <label for="ocean-color">{ocean_label}</label>
     <input id="ocean-color" type="color" x-model="oceanColor" />
+  </div>
+
+  <div class="field">
+    <label class="check">
+      <input type="checkbox" x-model="globe" />
+      <span>{globe_label}</span>
+    </label>
   </div>
 </aside>
 
