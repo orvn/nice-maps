@@ -1,18 +1,21 @@
-![Alpine.js](https://img.shields.io/badge/Alpine.js-8BC0D0?style=flat&logo=alpinedotjs&logoColor=black) ![Astro](https://img.shields.io/badge/Astro-FF5D01?style=flat&logo=astro&logoColor=white) ![Bun](https://img.shields.io/badge/Bun-000000?style=flat&logo=bun&logoColor=white) ![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-FE5196?style=flat&logo=conventionalcommits&logoColor=white)
+![Alpine.js](https://img.shields.io/badge/Alpine.js-8BC0D0?style=flat&logo=alpinedotjs&logoColor=black) ![Astro](https://img.shields.io/badge/Astro-FF5D01?style=flat&logo=astro&logoColor=white) ![Bun](https://img.shields.io/badge/Bun-000000?style=flat&logo=bun&logoColor=white) ![MapLibre](https://img.shields.io/badge/MapLibre-396CB2?style=flat&logo=maplibre&logoColor=white) ![Conventional Commits](https://img.shields.io/badge/Conventional_Commits-FE5196?style=flat&logo=conventionalcommits&logoColor=white)
 
 # Nice Maps
 
-An interactive political world map. Pick a color theme, toggle and resize borders, and set the ocean color. Built on [astro-starter](../astro-starter) with [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) for rendering.
+An interactive world map that's just really nice to use.
+
+Try it out at
+## [nicemaps.pages.dev](https://nicemaps.pages.dev)
 
 ## Stack
 
-- **Astro 7**: static output, client-side routing via `<ClientRouter />`
-- **Alpine.js**: map settings state and controls
-- **MapLibre GL JS**: WebGL rendering of a local source, no tile server. `topojson-client` decodes the boundaries in the browser
-- **Bun**: package manager and script runner
-- **SCSS**: breakpoint mixins and Foundation-type base styles
+- **Astro 7**: static site
+- **Alpine.js**: interactivity
+- **MapLibre GL JS**: WebGL rendering of a local source
+- **Bun**: package manager
+- **SCSS**: Foundation-type styles
 
-## Quickstart
+## Local Development
 
 ```bash
 bun install        # requires node 24+
@@ -22,76 +25,16 @@ bun run preview    # preview the ./dist build locally
 bun run check      # type check .astro and .ts files
 ```
 
-_(Use `bun run build` rather than `bun build`, which invokes bun's own bundler instead of the script)_
 
-`dev` and `build` first run `copy:maplibre`, which copies the MapLibre worker from `node_modules` into `public/vendor/maplibre/`. MapLibre resolves its worker next to its own module URL, which breaks once Vite bundles it, so the worker is served from a stable path instead. The folder is gitignored.
+### Key files
 
-## How the map works
-
+- `src/entrypoint.ts` registers the `politicalMap` Alpine component
 - `public/countries.json` is a GeoJSON `FeatureCollection` of country polygons, fetched at runtime
-- `src/content/map-style.json` holds the view (center, zoom limits), the default settings, the pastel palette, and the fixed style values (border color, fill opacity, theme colors)
-- `src/lib/map.ts` wraps MapLibre: builds the style (ocean background, coastline, country fill, country line), loads the GeoJSON, and exposes setters that update paint properties from the current settings. The pastel theme reads a precomputed palette index per country, the random theme re-rolls a color per country on each selection
-- `scripts/greedy-colors.ts` (`bun scripts/greedy-colors.ts`) takes the border graph from the topology's shared arcs, adds soft edges between countries within `nearDegrees` of each other, and runs a DSatur greedy coloring over the `palette` in `map-style.json`. Bordering countries never share a color, nearby ones avoid it, and countries two borders apart prefer not to repeat. Output is `src/content/greedy-colors.json`, keyed like the map, rerun when the data or palette size changes
-- `src/entrypoint.ts` registers the `politicalMap` Alpine component. It owns the settings state, dynamically imports the map module on `init()` so MapLibre only loads where the map renders, and calls the setters when a setting changes. MapLibre objects are kept out of Alpine's reactive scope
-- `src/components/Map.astro` is the map container, `src/components/MapControls.astro` is the settings panel. Both sit inside the `x-data="politicalMap"` scope in `src/pages/index.astro`
-- Control labels and theme options live in `src/content/home.toon`
+- `src/content/map-style.json` view (center, zoom limits), settings, palette, and the fixed style values
+- `src/lib/map.ts` wraps MapLibre: builds the map style (ocean background, coastline, country fill, country line), loads the GeoJSON, and exposes setters that update paint properties from the current settings
+- `src/components/Map.astro` map container, `src/components/MapControls.astro` is the settings panel. Both sit inside the `x-data="politicalMap"` scope in `src/pages/index.astro`
+- `src/content/` content in TOON format
 
-## Directory structure
-
-```
-/
-├── public/
-│   ├── _headers          # Cloudflare Pages security headers + CSP
-│   ├── countries-50m.json  # world-atlas boundaries (TopoJSON)
-│   ├── favicon.ico
-│   ├── fonts/            # Selfhosted webfonts
-│   ├── robots.txt
-│   └── vendor/maplibre/  # Worker files, generated by copy:maplibre (gitignored)
-│
-├── src/
-│   ├── assets/           # Fonts and images processed by Vite / Astro
-│   ├── components/
-│   │   ├── Footer.astro
-│   │   ├── Header.astro
-│   │   ├── Map.astro
-│   │   ├── MapControls.astro
-│   │   ├── Nav.astro
-│   │   └── SEO.astro
-│   ├── content/
-│   │   ├── 404.toon
-│   │   ├── global.toon
-│   │   ├── greedy-colors.json  # Palette index per country, from scripts/greedy-colors.ts
-│   │   ├── home.toon
-│   │   └── map-style.json  # View, defaults, palette, fixed style values
-│   ├── layouts/
-│   │   └── BaseLayout.astro  # Root HTML shell, `fullscreen` prop drops the footer
-│   ├── lib/
-│   │   ├── content.ts    # loadGlobal() and loadPage() helpers
-│   │   └── map.ts        # MapLibre style, data loading, setters
-│   ├── pages/
-│   │   ├── index.astro
-│   │   └── 404.astro
-│   ├── styles/           # global.scss entry point and partials
-│   └── entrypoint.ts     # Alpine.js component registrations
-│
-├── scripts/
-│   └── greedy-colors.ts  # Border graph + greedy colouring, writes greedy-colors.json
-│
-├── astro.config.mjs
-├── tsconfig.json
-└── package.json
-```
-
-## Content
-
-Page content lives in `src/content/` as [TOON](https://toonformat.dev) files with a `meta`, `options`, `content` structure. `src/content/global.toon` holds the site name, description, URL, and title postfix. See the astro-starter readme for the full content and SEO conventions.
-
-## Configuration
-
-- Set `site` in `astro.config.mjs` and `url` in `src/content/global.toon` to the production domain
-- Update the `Sitemap:` entry in `public/robots.txt` to match
-- The dev server port is set in `astro.config.mjs` (`server.port`)
-- `public/_headers` allows `blob:` workers and images, which MapLibre needs. Add tile or font hosts to `connect-src` and `img-src` if a remote basemap is introduced
 
 ## Commit messages
 

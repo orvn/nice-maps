@@ -1,4 +1,4 @@
-// Colours in map-style.json are CSS variables from styles/variables.css or plain CSS colours
+// Colors in map-style.json are CSS variables from styles/variables.css or plain CSS colors
 export function cssColor(name: string) {
   if (!name.startsWith('--')) return name;
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();

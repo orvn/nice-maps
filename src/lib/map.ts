@@ -200,13 +200,13 @@ function buildStyle(settings: MapSettings): StyleSpecification {
   };
 }
 
-// Distance from the camera to the centre point, in px
+// Distance from the camera to the center point, in px
 function focalLength(map: maplibregl.Map) {
   return (0.5 / Math.tan((map.getVerticalFieldOfView() * Math.PI) / 360)) * map.getContainer().clientHeight;
 }
 
-// MapLibre scales the sphere with the centre latitude and puts the camera one globe radius
-// beyond its usual distance to the centre point, which perspective then shrinks
+// MapLibre scales the sphere with the center latitude and puts the camera one globe radius
+// beyond its usual distance to the center point, which perspective then shrinks
 function globeScreenRadius(map: maplibregl.Map) {
   const lat = (map.getCenter().lat * Math.PI) / 180;
   const R = (512 * 2 ** map.getZoom()) / (2 * Math.PI) / Math.cos(lat);
@@ -330,7 +330,7 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
   map.on('resize', drawField);
 
   // Eases the projection from wherever it is to the setting, the class keeps the space
-  // colour behind the sphere until it is flat again
+  // color behind the sphere until it is flat again
   const paintGlobe = (animate: boolean) => {
     cancelAnimationFrame(frame);
     const from = morph;

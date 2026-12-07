@@ -604,7 +604,7 @@ export function registerNiceMaps(Alpine: Alpine) {
             this.globe = !this.globe;
           }),
           ...(sel ? [item(p.type_action, `${p.compare_before} ${sel.name} ${p.compare_after}`, () => this.startPick())] : []),
-          ...copy.lenses.map((l) => item(p.type_lens, `${p.colour_by} ${l.label}`, () => this.setLens(l.id))),
+          ...copy.lenses.map((l) => item(p.type_lens, `${p.color_by} ${l.label}`, () => this.setLens(l.id))),
           item(p.type_action, p.reset_filters, () => this.resetAll()),
           item(p.type_action, p.reset_view, () => this.home()),
           item(p.type_action, p.play, () => {

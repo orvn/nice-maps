@@ -62,14 +62,14 @@ vertices.forEach((vs, i) => {
   }
 });
 
-// Second ring: neighbours of neighbours
+// Second ring: neighbors of neighbors
 const second = borders.map((set, i) => {
   const out = new Set<number>();
   for (const j of set) for (const k of borders[j]) if (k !== i && !set.has(k)) out.add(k);
   return out;
 });
 
-// DSatur order, lowest penalty colour wins
+// DSatur order, lowest penalty color wins
 function greedyColors(borders: Set<number>[], near: Set<number>[], second: Set<number>[], k: number) {
   const n = borders.length;
   const color = new Array<number>(n).fill(-1);
@@ -128,9 +128,9 @@ const count = (sets: Set<number>[]) => {
       }
     }
   });
-  return `${same} same-colour of ${edges}`;
+  return `${same} same-color of ${edges}`;
 };
-console.log(`${n} countries, ${K} colours, near threshold ${NEAR}°`);
+console.log(`${n} countries, ${K} colors, near threshold ${NEAR}°`);
 console.log(`land borders: ${count(borders)}`);
 console.log(`near pairs:   ${count(near)}`);
 console.log(`second ring:  ${count(second)}`);

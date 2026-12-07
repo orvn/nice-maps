@@ -28,7 +28,7 @@ content:
     exports,Exports
     energy,Energy balance
   filters:
-    lens_title: Colour by
+    lens_title: Color by
     region_title: Region
     region_all: All
     measures_title: Population & GDP
@@ -57,7 +57,7 @@ content:
     out: Zoom out
     home: Reset view
   legend:
-    political_note: No two neighbours share a colour
+    political_note: No two neighbors share a color
     no_data: Not in dataset
     of: of
     countries: countries
@@ -116,7 +116,7 @@ content:
     to_flat: Switch to flat map
     compare_before: Compare
     compare_after: with…
-    colour_by: Colour by
+    color_by: Color by
     reset_filters: Reset all filters
     reset_view: Reset view
     play: Play timeline 2000–2024
