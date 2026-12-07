@@ -52,10 +52,14 @@ const COMPARE = 'outline-compare';
 const SELECT = 'outline-select';
 const HATCH = 'hatch';
 const GLOBE_CLASS = 'is-globe';
+const FIELD_CLASS = 'nm-field';
+const SVG = 'http://www.w3.org/2000/svg';
 // Screen-space offsets that fan the compare arc out like a field
 const ARC_OFFSETS = [0, 14, -14, 28, -28];
-// Visible disc radius relative to the sphere radius, perspective shrinks it
-const GLOBE_VISIBLE = 0.88;
+// Dipole shells behind the globe, in globe radii
+const FIELD_SHELLS = [1.12, 1.3, 1.55, 1.9, 2.4, 3.1, 4.1];
+// Share of the free area the globe fills when toggled on
+const GLOBE_FIT = 0.94;
 const FIT_MARGIN = 24;
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
@@ -143,11 +147,9 @@ function buildStyle(settings: MapSettings): StyleSpecification {
         id: FILL,
         type: 'fill',
         source: SOURCE,
-        // Antialiased fill edges show as seams at partial opacity
         paint: {
           'fill-color': ['to-color', ['coalesce', ['feature-state', 'fill'], ['at', ['get', 'ci'], ['literal', palette]]]],
           'fill-opacity': ['case', flag('dim'), cfg.dimOpacity, cfg.fillOpacity],
-          'fill-antialias': false,
         },
       },
       {
@@ -198,12 +200,28 @@ function buildStyle(settings: MapSettings): StyleSpecification {
   };
 }
 
-// Zoom at which the globe fills the padded viewport
+// Distance from the camera to the centre point, in px
+function focalLength(map: maplibregl.Map) {
+  return (0.5 / Math.tan((map.getVerticalFieldOfView() * Math.PI) / 360)) * map.getContainer().clientHeight;
+}
+
+// MapLibre scales the sphere with the centre latitude and puts the camera one globe radius
+// beyond its usual distance to the centre point, which perspective then shrinks
+function globeScreenRadius(map: maplibregl.Map) {
+  const lat = (map.getCenter().lat * Math.PI) / 180;
+  const R = (512 * 2 ** map.getZoom()) / (2 * Math.PI) / Math.cos(lat);
+  return R / Math.sqrt(1 + (2 * R) / focalLength(map));
+}
+
+// Zoom at which the globe fills the padded viewport, the inverse of globeScreenRadius
 function globeZoom(map: maplibregl.Map) {
   const { clientWidth: w, clientHeight: h } = map.getContainer();
   const p = map.getPadding();
-  const r = (Math.min(w - (p.left ?? 0) - (p.right ?? 0), h - (p.top ?? 0) - (p.bottom ?? 0)) / 2) * 0.94;
-  const z = Math.log2((r * 2 * Math.PI) / (512 * GLOBE_VISIBLE));
+  const rt = (Math.min(w - (p.left ?? 0) - (p.right ?? 0), h - (p.top ?? 0) - (p.bottom ?? 0)) / 2) * GLOBE_FIT;
+  const f = focalLength(map);
+  const R = (rt * rt) / f + Math.sqrt(rt ** 4 / (f * f) + rt * rt);
+  const lat = (map.getCenter().lat * Math.PI) / 180;
+  const z = Math.log2((R * 2 * Math.PI * Math.cos(lat)) / 512);
   return Math.min(cfg.maxZoom, Math.max(cfg.minZoom, z));
 }
 
@@ -214,6 +232,24 @@ function safePadding(map: maplibregl.Map, p: Insets): Insets {
   const ky = Math.min(1, (h - 120) / Math.max(1, p.top + p.bottom));
   const k = Math.max(0, Math.min(kx, ky));
   return { top: p.top * k, bottom: p.bottom * k, left: p.left * k, right: p.right * k };
+}
+
+// SVG under the canvas: the globe's edge ring and the field lines, r = L R sin²θ per shell
+function buildField() {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('class', FIELD_CLASS);
+  svg.setAttribute('aria-hidden', 'true');
+  const edge = document.createElementNS(SVG, 'circle');
+  svg.append(edge);
+  const shells = FIELD_SHELLS.flatMap((L, i) =>
+    [1, -1].map((side) => {
+      const path = document.createElementNS(SVG, 'path');
+      path.setAttribute('opacity', String(0.34 - i * 0.04));
+      svg.append(path);
+      return { path, L, side };
+    }),
+  );
+  return { svg, edge, shells };
 }
 
 // `settings` is the live Alpine state, read on every call so changes made while the data
@@ -229,6 +265,8 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
     attributionControl: false,
   });
   container.classList.toggle(GLOBE_CLASS, settings.globe);
+  const field = buildField();
+  container.prepend(field.svg);
 
   const [light, dark] = cfg.hatch.map(cssColor);
   map.setMissingStyleImageResolver(async (id) => {
@@ -267,6 +305,30 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
     focused[name] = key;
   };
 
+  const drawField = () => {
+    if (morph <= 0) {
+      field.svg.style.display = 'none';
+      return;
+    }
+    field.svg.style.display = '';
+    field.svg.style.opacity = String(morph);
+    const { x: cx, y: cy } = map.project(map.getCenter());
+    const R = globeScreenRadius(map);
+    field.edge.setAttribute('cx', cx.toFixed(1));
+    field.edge.setAttribute('cy', cy.toFixed(1));
+    field.edge.setAttribute('r', (R + 0.5).toFixed(1));
+    for (const { path, L, side } of field.shells) {
+      let d = '';
+      for (let t = 0.02; t < Math.PI - 0.01; t += 0.02) {
+        const r = L * R * Math.sin(t) ** 2;
+        d += `${d ? 'L' : 'M'}${(cx + side * r * Math.sin(t)).toFixed(1)},${(cy - r * Math.cos(t)).toFixed(1)}`;
+      }
+      path.setAttribute('d', d);
+    }
+  };
+  map.on('move', drawField);
+  map.on('resize', drawField);
+
   // Eases the projection from wherever it is to the setting, the class keeps the space
   // colour behind the sphere until it is flat again
   const paintGlobe = (animate: boolean) => {
@@ -281,6 +343,7 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
       const p = ms ? Math.min(1, (now - start) / ms) : 1;
       morph = from + (to - from) * easeInOut(p);
       map.setGlobalStateProperty('globe', morph);
+      drawField();
       if (p < 1) frame = requestAnimationFrame(step);
       else if (!to) container.classList.remove(GLOBE_CLASS);
     };
@@ -347,8 +410,13 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
       });
     },
 
+    // MapLibre stops any running camera animation when padding is set, so only set it on change
     setPadding(padding: Insets) {
-      map.setPadding(safePadding(map, padding));
+      const next = safePadding(map, padding);
+      const cur = map.getPadding();
+      const sides = ['top', 'right', 'bottom', 'left'] as const;
+      if (sides.some((s) => Math.abs((cur[s] ?? 0) - next[s]) > 0.5)) map.setPadding(next);
+      drawField();
     },
 
     home() {

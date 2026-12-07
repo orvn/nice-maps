@@ -1,44 +1,31 @@
 // Palette index per country: bordering countries never match, nearby ones avoid it
 // Run: bun scripts/greedy-colors.ts
+import { decode } from '@toon-format/toon';
+import { feature, neighbors } from 'topojson-client';
+import type { GeometryCollection, Topology } from 'topojson-specification';
 import cfg from '../src/content/map-style.json';
+import { keyFeatures, type Dataset } from '../src/lib/dataset';
 
 type Pos = [number, number];
-interface Feature {
-  properties: { name: string };
-  geometry: { type: string; coordinates: any };
-}
 
-const IN = 'public/countries.json';
+const IN = `public${cfg.data}`;
 const OUT = 'src/content/greedy-colors.json';
-const PRECISION = 3; // ~100 m
 const K = cfg.palette.length;
 const NEAR = cfg.nearDegrees;
 
-const data = JSON.parse(await Bun.file(IN).text()) as { features: Feature[] };
-const features = data.features;
+const topo = JSON.parse(await Bun.file(IN).text()) as Topology;
+const dataset = decode(await Bun.file('src/content/dataset.toon').text()) as unknown as Dataset;
+const countries = topo.objects.countries as GeometryCollection;
+const features = keyFeatures(feature(topo, countries), dataset).features;
 const n = features.length;
-const names = features.map((f) => f.properties.name);
-if (new Set(names).size !== n) throw new Error('country names must be unique');
+const keys = features.map((f) => String(f.properties?.key));
+if (new Set(keys).size !== n) throw new Error('country keys must be unique');
 
-const rings = (g: Feature['geometry']): Pos[][] =>
-  g.type === 'Polygon' ? g.coordinates : g.coordinates.flat();
+// Borders come straight from the topology's shared arcs
+const borders = neighbors(countries.geometries).map((list) => new Set(list));
+
+const rings = (g: any): Pos[][] => (g.type === 'Polygon' ? g.coordinates : g.coordinates.flat());
 const vertices = features.map((f) => rings(f.geometry).flat() as Pos[]);
-
-// Borders: shared vertices
-const owners = new Map<string, Set<number>>();
-vertices.forEach((vs, i) => {
-  for (const [x, y] of vs) {
-    const k = `${x.toFixed(PRECISION)},${y.toFixed(PRECISION)}`;
-    let set = owners.get(k);
-    if (!set) owners.set(k, (set = new Set()));
-    set.add(i);
-  }
-});
-const borders = Array.from({ length: n }, () => new Set<number>());
-for (const set of owners.values()) {
-  if (set.size < 2) continue;
-  for (const a of set) for (const b of set) if (a !== b) borders[a].add(b);
-}
 
 // Near: any vertex within NEAR degrees, grid hashed, longitude scaled by latitude
 const near = Array.from({ length: n }, () => new Set<number>());
@@ -150,8 +137,8 @@ console.log(`second ring:  ${count(second)}`);
 console.log(`usage:        ${usage.join(' ')}`);
 
 const out: Record<string, number> = {};
-for (const i of [...names.keys()].sort((a, b) => names[a].localeCompare(names[b]))) {
-  out[names[i]] = color[i];
+for (const i of [...keys.keys()].sort((a, b) => keys[a].localeCompare(keys[b]))) {
+  out[keys[i]] = color[i];
 }
 await Bun.write(OUT, JSON.stringify(out, null, 2) + '\n');
 console.log(`wrote ${OUT}`);

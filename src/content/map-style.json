@@ -1,5 +1,5 @@
 {
-  "data": "/countries.json",
+  "data": "/countries-50m.json",
   "center": [0, 20],
   "zoom": 1.5,
   "minZoom": 1,

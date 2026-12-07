@@ -21,4 +21,26 @@ const { label } = Astro.props;
   .nm-map.is-globe {
     background-color: var(--zircon);
   }
+
+  /* Field lines and edge ring, drawn by lib/map under the canvas */
+  .nm-map :global(.nm-field) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .nm-map :global(.nm-field path) {
+    fill: none;
+    stroke: var(--mariner);
+    stroke-width: 1;
+  }
+
+  .nm-map :global(.nm-field circle) {
+    fill: none;
+    stroke: var(--spindle);
+    stroke-width: 1;
+  }
 </style>

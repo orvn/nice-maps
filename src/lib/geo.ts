@@ -148,3 +148,27 @@ export function graticule(step: number): FeatureCollection {
     features: [{ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: lines } }],
   };
 }
+
+// Rings that jump across the antimeridian are made continuous, longitudes may then run
+// past ±180, which MapLibre's world wrapping handles, where a raw jump draws across the map
+export function unwrapAntimeridian(fc: FeatureCollection) {
+  const rings: Position[][] = [];
+  for (const f of fc.features) {
+    const g = f.geometry;
+    if (g?.type === 'Polygon') rings.push(...g.coordinates);
+    else if (g?.type === 'MultiPolygon') for (const p of g.coordinates) rings.push(...p);
+  }
+  for (const ring of rings) {
+    let offset = 0;
+    let prev = ring[0][0];
+    for (let i = 1; i < ring.length; i++) {
+      const lon = ring[i][0];
+      const d = lon - prev;
+      if (d > 180) offset -= 360;
+      else if (d < -180) offset += 360;
+      prev = lon;
+      ring[i][0] = lon + offset;
+    }
+  }
+  return fc;
+}
