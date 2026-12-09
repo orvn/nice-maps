@@ -4,15 +4,14 @@
   "placeFont": "Geist-Regular",
   "capitalFont": "Geist-Medium",
   "relief": {
-    "tiles": "/relief/{z}/{x}/{y}.webp",
-    "maxZoom": 4,
+    "data": "/relief-10m.json",
     "neutral": 206,
     "shadow": "--midnight",
-    "shadowAlpha": 0.55,
-    "shadowRange": 70,
+    "shadowAlpha": 0.11,
+    "shadowSteps": [196, 184, 170, 154, 136],
     "highlight": "white",
-    "highlightAlpha": 0.35,
-    "highlightRange": 40
+    "highlightAlpha": 0.17,
+    "highlightSteps": [216, 228]
   },
   "center": [0, 20],
   "zoom": 1.5,

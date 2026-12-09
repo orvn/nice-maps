@@ -8,7 +8,7 @@ import type {
 } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import cfg from '../content/map-style.json';
-import { cssColor, withAlpha } from './colors';
+import { cssColor } from './colors';
 import { graticule, greatCircle, unionBounds, type Bounds, type LngLat } from './geo';
 import type { World } from './dataset';
 
@@ -98,26 +98,7 @@ const ZOOM_LEAD = 1;
 const visible: ExpressionSpecification = ['<=', ['get', 'z'], ['+', ['zoom'], ZOOM_LEAD]];
 const capital: ExpressionSpecification = ['==', ['get', 'c'], 1];
 
-// The relief tiles hold Natural Earth's shaded relief tone as elevation. Shadows darken toward
-// one color, lit slopes lighten toward another, flat ground stays clear
-function reliefRamp(): ExpressionSpecification {
-  const r = cfg.relief;
-  const shadow = cssColor(r.shadow);
-  const highlight = cssColor(r.highlight);
-  return [
-    'interpolate',
-    ['linear'],
-    ['elevation'],
-    r.neutral - r.shadowRange,
-    withAlpha(shadow, r.shadowAlpha),
-    r.neutral,
-    withAlpha(shadow, 0),
-    r.neutral + 0.5,
-    withAlpha(highlight, 0),
-    r.neutral + r.highlightRange,
-    withAlpha(highlight, r.highlightAlpha),
-  ];
-}
+const shaded: ExpressionSpecification = ['<', ['get', 'b'], 0];
 const globeState = ({ globe }: MapSettings) => (globe ? 1 : 0);
 
 // Diagonal stripes that tile seamlessly, drawn at 2x
@@ -163,17 +144,7 @@ function buildStyle(settings: MapSettings): StyleSpecification {
       [LAKES]: { type: 'geojson', data: EMPTY },
       [RIVERS]: { type: 'geojson', data: EMPTY },
       [PLACES]: { type: 'geojson', data: EMPTY },
-      [RELIEF]: {
-        type: 'raster-dem',
-        tiles: [cfg.relief.tiles],
-        tileSize: 512,
-        maxzoom: cfg.relief.maxZoom,
-        encoding: 'custom',
-        redFactor: 1,
-        greenFactor: 0,
-        blueFactor: 0,
-        baseShift: 0,
-      },
+      [RELIEF]: { type: 'geojson', data: EMPTY },
     },
     layers: [
       {
@@ -213,11 +184,16 @@ function buildStyle(settings: MapSettings): StyleSpecification {
           'fill-opacity': ['case', flag('nodata'), ['case', flag('dim'), cfg.dimOpacity, 1], 0],
         },
       },
+      // Nested shade bands traced from Natural Earth's relief, each a faint fill, so deeper
+      // shadow stacks up where the bands overlap
       {
         id: RELIEF,
-        type: 'color-relief',
+        type: 'fill',
         source: RELIEF,
-        paint: { 'color-relief-color': reliefRamp() },
+        paint: {
+          'fill-color': ['case', shaded, cssColor(cfg.relief.shadow), cssColor(cfg.relief.highlight)],
+          'fill-opacity': ['case', shaded, cfg.relief.shadowAlpha, cfg.relief.highlightAlpha],
+        },
       },
       {
         id: LAKE_FILL,
@@ -498,6 +474,10 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
       source(LAKES).setData(world.lakes);
       source(RIVERS).setData(world.rivers);
       source(PLACES).setData(world.places);
+    },
+
+    setRelief(fc: FeatureCollection) {
+      source(RELIEF).setData(fc);
     },
 
     paint(entries: Iterable<[string, FeaturePaint]>) {

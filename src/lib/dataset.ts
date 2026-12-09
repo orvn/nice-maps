@@ -62,6 +62,12 @@ export async function fetchWorld(url: string): Promise<World> {
   };
 }
 
+// Shade bands for the hills, loaded after the world so the map shows first
+export async function fetchRelief(url: string): Promise<FeatureCollection> {
+  const topo = (await (await fetch(url)).json()) as Topology;
+  return feature(topo, topo.objects.relief as GeometryCollection);
+}
+
 // Keys are ISO3 from the code table. A feature without a numeric id, or sharing one with an
 // earlier feature, is keyed by name
 export function keyFeatures(fc: FeatureCollection, dataset: Dataset) {
