@@ -8,7 +8,7 @@ import type {
 } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import cfg from '../content/map-style.json';
-import { cssColor } from './colors';
+import { cssColor, withAlpha } from './colors';
 import { graticule, greatCircle, unionBounds, type Bounds, type LngLat } from './geo';
 import type { World } from './dataset';
 
@@ -45,6 +45,7 @@ const ENDS = 'arc-ends';
 const LAKES = 'lakes';
 const RIVERS = 'rivers';
 const PLACES = 'places';
+const RELIEF = 'relief';
 const OCEAN = 'ocean';
 const GRAT = 'graticule-lines';
 const COAST = 'coast';
@@ -96,6 +97,27 @@ const flag = (name: string): ExpressionSpecification => ['boolean', ['feature-st
 const ZOOM_LEAD = 1;
 const visible: ExpressionSpecification = ['<=', ['get', 'z'], ['+', ['zoom'], ZOOM_LEAD]];
 const capital: ExpressionSpecification = ['==', ['get', 'c'], 1];
+
+// The relief tiles hold Natural Earth's shaded relief tone as elevation. Shadows darken toward
+// one color, lit slopes lighten toward another, flat ground stays clear
+function reliefRamp(): ExpressionSpecification {
+  const r = cfg.relief;
+  const shadow = cssColor(r.shadow);
+  const highlight = cssColor(r.highlight);
+  return [
+    'interpolate',
+    ['linear'],
+    ['elevation'],
+    r.neutral - r.shadowRange,
+    withAlpha(shadow, r.shadowAlpha),
+    r.neutral,
+    withAlpha(shadow, 0),
+    r.neutral + 0.5,
+    withAlpha(highlight, 0),
+    r.neutral + r.highlightRange,
+    withAlpha(highlight, r.highlightAlpha),
+  ];
+}
 const globeState = ({ globe }: MapSettings) => (globe ? 1 : 0);
 
 // Diagonal stripes that tile seamlessly, drawn at 2x
@@ -141,6 +163,17 @@ function buildStyle(settings: MapSettings): StyleSpecification {
       [LAKES]: { type: 'geojson', data: EMPTY },
       [RIVERS]: { type: 'geojson', data: EMPTY },
       [PLACES]: { type: 'geojson', data: EMPTY },
+      [RELIEF]: {
+        type: 'raster-dem',
+        tiles: [cfg.relief.tiles],
+        tileSize: 512,
+        maxzoom: cfg.relief.maxZoom,
+        encoding: 'custom',
+        redFactor: 1,
+        greenFactor: 0,
+        blueFactor: 0,
+        baseShift: 0,
+      },
     },
     layers: [
       {
@@ -179,6 +212,12 @@ function buildStyle(settings: MapSettings): StyleSpecification {
           'fill-pattern': HATCH,
           'fill-opacity': ['case', flag('nodata'), ['case', flag('dim'), cfg.dimOpacity, 1], 0],
         },
+      },
+      {
+        id: RELIEF,
+        type: 'color-relief',
+        source: RELIEF,
+        paint: { 'color-relief-color': reliefRamp() },
       },
       {
         id: LAKE_FILL,

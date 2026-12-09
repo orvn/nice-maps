@@ -19,3 +19,11 @@ export function blend(stops: string[], t: number) {
   const b = rgb(stops[i + 1]);
   return '#' + a.map((c, k) => Math.round(c + (b[k] - c) * f).toString(16).padStart(2, '0')).join('');
 }
+
+// Any CSS color as rgba() at the given alpha, normalized the way a canvas does it
+export function withAlpha(color: string, alpha: number) {
+  const ctx = document.createElement('canvas').getContext('2d')!;
+  ctx.fillStyle = color;
+  const [r, g, b] = rgb(ctx.fillStyle);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}

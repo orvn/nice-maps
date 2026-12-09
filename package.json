@@ -15,6 +15,7 @@
     "astro": "astro",
     "build:world": "bun scripts/build-world.ts",
     "build:glyphs": "bun scripts/build-glyphs.ts",
+    "build:relief": "bun scripts/build-relief.ts",
     "build:colors": "bun scripts/greedy-colors.ts",
     "copy:maplibre": "mkdir -p public/vendor/maplibre && cp node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs public/vendor/maplibre/",
     "prepare": "git config core.hooksPath .githooks"
@@ -36,6 +37,7 @@
     "@types/topojson-specification": "^1.0.5",
     "opentype.js": "^2.0.0",
     "sass": "^1.105.0",
+    "sharp": "^0.35.6",
     "topojson-server": "^3.0.1",
     "topojson-simplify": "^3.0.3",
     "typescript": "6"

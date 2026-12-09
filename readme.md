@@ -42,11 +42,14 @@ The base map is one TopoJSON, `public/world-10m.json`, decoded in the browser:
 - countries from [world-atlas](https://github.com/topojson/world-atlas) at 1:10m
 - lakes, rivers and populated places from [Natural Earth](https://www.naturalearthdata.com) 1:10m, each carrying the zoom it should appear at
 
+Hills come from Natural Earth's 1:50m shaded relief, cut into `public/relief/` as Web Mercator tiles that hold the relief tone as elevation. A `color-relief` layer tints shadows and lit slopes with our tokens at runtime, so the tiles stay small and the colors stay in CSS.
+
 Labels use SDF glyphs cut from Geist, served from `public/fonts/glyphs/`. All of it is generated:
 
 ```bash
 bun run build:world    # fetch the sources, simplify each layer, write public/world-10m.json
 bun run build:glyphs   # cut glyph ranges for every character the place names use
+bun run build:relief   # cut hill shading tiles from Natural Earth's shaded relief
 bun run build:colors   # assign palette indexes so no two neighbors share a color
 ```
 

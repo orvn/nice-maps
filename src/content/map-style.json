@@ -3,6 +3,17 @@
   "glyphs": "/fonts/glyphs/{fontstack}/{range}.pbf",
   "placeFont": "Geist-Regular",
   "capitalFont": "Geist-Medium",
+  "relief": {
+    "tiles": "/relief/{z}/{x}/{y}.webp",
+    "maxZoom": 4,
+    "neutral": 206,
+    "shadow": "--midnight",
+    "shadowAlpha": 0.55,
+    "shadowRange": 70,
+    "highlight": "white",
+    "highlightAlpha": 0.35,
+    "highlightRange": 40
+  },
   "center": [0, 20],
   "zoom": 1.5,
   "minZoom": 1,
