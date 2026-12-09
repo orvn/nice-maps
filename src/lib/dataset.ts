@@ -43,10 +43,23 @@ export interface Country {
 
 const ANTARCTICA = 'ATA';
 
-// world-atlas ships TopoJSON, a quarter of the GeoJSON size over the wire
-export async function fetchCountries(url: string): Promise<FeatureCollection> {
+export interface World {
+  countries: FeatureCollection;
+  lakes: FeatureCollection;
+  rivers: FeatureCollection;
+  places: FeatureCollection;
+}
+
+// One TopoJSON carries every base layer, see scripts/build-world.ts
+export async function fetchWorld(url: string): Promise<World> {
   const topo = (await (await fetch(url)).json()) as Topology;
-  return unwrapAntimeridian(feature(topo, topo.objects.countries as GeometryCollection));
+  const layer = (name: string) => feature(topo, topo.objects[name] as GeometryCollection);
+  return {
+    countries: unwrapAntimeridian(layer('countries')),
+    lakes: unwrapAntimeridian(layer('lakes')),
+    rivers: unwrapAntimeridian(layer('rivers')),
+    places: layer('places'),
+  };
 }
 
 // Keys are ISO3 from the code table. A feature without a numeric id, or sharing one with an

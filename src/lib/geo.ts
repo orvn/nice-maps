@@ -149,16 +149,18 @@ export function graticule(step: number): FeatureCollection {
   };
 }
 
-// Rings that jump across the antimeridian are made continuous, longitudes may then run
-// past ±180, which MapLibre's world wrapping handles, where a raw jump draws across the map
+// Rings and lines that jump across the antimeridian are made continuous, longitudes may
+// then run past ±180, which MapLibre's world wrapping handles, where a raw jump draws
+// across the map
 export function unwrapAntimeridian(fc: FeatureCollection) {
-  const rings: Position[][] = [];
+  const lines: Position[][] = [];
   for (const f of fc.features) {
     const g = f.geometry;
-    if (g?.type === 'Polygon') rings.push(...g.coordinates);
-    else if (g?.type === 'MultiPolygon') for (const p of g.coordinates) rings.push(...p);
+    if (g?.type === 'Polygon' || g?.type === 'MultiLineString') lines.push(...g.coordinates);
+    else if (g?.type === 'MultiPolygon') for (const p of g.coordinates) lines.push(...p);
+    else if (g?.type === 'LineString') lines.push(g.coordinates);
   }
-  for (const ring of rings) {
+  for (const ring of lines) {
     let offset = 0;
     let prev = ring[0][0];
     for (let i = 1; i < ring.length; i++) {

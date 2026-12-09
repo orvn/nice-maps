@@ -28,13 +28,29 @@ bun run check      # type check .astro and .ts files
 
 ### Key files
 
-- `src/entrypoint.ts` registers the `politicalMap` Alpine component
-- `public/countries.json` is a GeoJSON `FeatureCollection` of country polygons, fetched at runtime
-- `src/content/map-style.json` view (center, zoom limits), settings, palette, and the fixed style values
-- `src/lib/map.ts` wraps MapLibre: builds the map style (ocean background, coastline, country fill, country line), loads the GeoJSON, and exposes setters that update paint properties from the current settings
-- `src/components/Map.astro` map container, `src/components/MapControls.astro` is the settings panel. Both sit inside the `x-data="politicalMap"` scope in `src/pages/index.astro`
-- `src/content/` content in TOON format
+- `src/entrypoint.ts` registers the `niceMaps` Alpine component from `src/lib/app.ts`, the one state machine behind every control
+- `src/lib/map.ts` wraps MapLibre: the style (ocean, graticule, coast, country fills, lakes, rivers, borders, place dots and labels, compare arcs), the globe morph and the camera helpers
+- `src/lib/dataset.ts`, `src/lib/lenses.ts`, `src/lib/geo.ts` decode the data, evaluate the lenses and filters, and do the spherical math
+- `src/content/map-style.json` view limits, layer roles mapped to color tokens, fonts and the data path
+- `src/content/home.toon` all copy, `src/content/dataset.toon` the figures, regions, blocs and the ISO code table
+- `src/components/` one Astro component per panel, all inside the `x-data="niceMaps"` scope in `src/pages/index.astro`
 
+### Map data
+
+The base map is one TopoJSON, `public/world-10m.json`, decoded in the browser:
+
+- countries from [world-atlas](https://github.com/topojson/world-atlas) at 1:10m
+- lakes, rivers and populated places from [Natural Earth](https://www.naturalearthdata.com) 1:10m, each carrying the zoom it should appear at
+
+Labels use SDF glyphs cut from Geist, served from `public/fonts/glyphs/`. All of it is generated:
+
+```bash
+bun run build:world    # fetch the sources, simplify each layer, write public/world-10m.json
+bun run build:glyphs   # cut glyph ranges for every character the place names use
+bun run build:colors   # assign palette indexes so no two neighbors share a color
+```
+
+Sources are cached in `node_modules/.cache/nice-maps`.
 
 ## Commit messages
 

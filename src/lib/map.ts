@@ -10,6 +10,7 @@ import type { FeatureCollection } from 'geojson';
 import cfg from '../content/map-style.json';
 import { cssColor } from './colors';
 import { graticule, greatCircle, unionBounds, type Bounds, type LngLat } from './geo';
+import type { World } from './dataset';
 
 export interface MapSettings {
   globe: boolean;
@@ -41,6 +42,9 @@ const SOURCE = 'countries';
 const GRATICULE = 'graticule';
 const ARC = 'arc';
 const ENDS = 'arc-ends';
+const LAKES = 'lakes';
+const RIVERS = 'rivers';
+const PLACES = 'places';
 const OCEAN = 'ocean';
 const GRAT = 'graticule-lines';
 const COAST = 'coast';
@@ -51,6 +55,11 @@ const HOVER = 'outline-hover';
 const COMPARE = 'outline-compare';
 const SELECT = 'outline-select';
 const HATCH = 'hatch';
+const LAKE_FILL = 'lakes-fill';
+const LAKE_LINE = 'lakes-line';
+const RIVER = 'rivers-line';
+const PLACE_DOT = 'places-dot';
+const PLACE_LABEL = 'places-label';
 const GLOBE_CLASS = 'is-globe';
 const FIELD_CLASS = 'nm-field';
 const SVG = 'http://www.w3.org/2000/svg';
@@ -82,6 +91,11 @@ const PROJECTION: ExpressionSpecification = [
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const flag = (name: string): ExpressionSpecification => ['boolean', ['feature-state', name], false];
+// Natural Earth suggests a zoom per feature. Filters see the integer tile zoom, so a lead of
+// one level lands the fractional view near the suggestion
+const ZOOM_LEAD = 1;
+const visible: ExpressionSpecification = ['<=', ['get', 'z'], ['+', ['zoom'], ZOOM_LEAD]];
+const capital: ExpressionSpecification = ['==', ['get', 'c'], 1];
 const globeState = ({ globe }: MapSettings) => (globe ? 1 : 0);
 
 // Diagonal stripes that tile seamlessly, drawn at 2x
@@ -112,9 +126,11 @@ function outline(id: string, name: string, color: string, width: number, opacity
 
 function buildStyle(settings: MapSettings): StyleSpecification {
   const palette = cfg.palette.map(cssColor);
+  const place = cssColor(cfg.placeColor);
   const [from, to] = cfg.compareColors.map(cssColor);
   return {
     version: 8,
+    glyphs: cfg.glyphs,
     state: { globe: { default: globeState(settings) } },
     projection: { type: PROJECTION },
     sources: {
@@ -122,6 +138,9 @@ function buildStyle(settings: MapSettings): StyleSpecification {
       [GRATICULE]: { type: 'geojson', data: graticule(cfg.graticuleStep) },
       [ARC]: { type: 'geojson', data: EMPTY, lineMetrics: true },
       [ENDS]: { type: 'geojson', data: EMPTY },
+      [LAKES]: { type: 'geojson', data: EMPTY },
+      [RIVERS]: { type: 'geojson', data: EMPTY },
+      [PLACES]: { type: 'geojson', data: EMPTY },
     },
     layers: [
       {
@@ -162,6 +181,45 @@ function buildStyle(settings: MapSettings): StyleSpecification {
         },
       },
       {
+        id: LAKE_FILL,
+        type: 'fill',
+        source: LAKES,
+        filter: visible,
+        paint: { 'fill-color': cssColor(cfg.lakeColor) },
+      },
+      {
+        id: LAKE_LINE,
+        type: 'line',
+        source: LAKES,
+        filter: visible,
+        paint: {
+          'line-color': cssColor(cfg.lakeLineColor),
+          'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.4, 8, 1.2],
+          'line-opacity': 0.5,
+        },
+      },
+      // Natural Earth ranks rivers 0 to 10, the higher the smaller
+      {
+        id: RIVER,
+        type: 'line',
+        source: RIVERS,
+        filter: visible,
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': cssColor(cfg.riverColor),
+          'line-opacity': 0.55,
+          'line-width': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            2,
+            ['-', 0.9, ['*', 0.06, ['get', 'r']]],
+            8,
+            ['-', 3, ['*', 0.2, ['get', 'r']]],
+          ],
+        },
+      },
+      {
         id: LINE,
         type: 'line',
         source: SOURCE,
@@ -171,6 +229,41 @@ function buildStyle(settings: MapSettings): StyleSpecification {
       outline(HOVER, 'hover', cssColor(cfg.hoverColor), 1.4, 0.55),
       outline(COMPARE, 'compare', to, 1.8, 1),
       outline(SELECT, 'select', cssColor(cfg.selectColor), 1.8, 1),
+      {
+        id: PLACE_DOT,
+        type: 'circle',
+        source: PLACES,
+        filter: visible,
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, ['case', capital, 3, 2], 8, ['case', capital, 5, 3.5]],
+          'circle-color': ['case', capital, 'white', place],
+          'circle-stroke-color': ['case', capital, place, 'white'],
+          'circle-stroke-width': ['case', capital, 1.5, 1],
+        },
+      },
+      {
+        id: PLACE_LABEL,
+        type: 'symbol',
+        source: PLACES,
+        filter: visible,
+        layout: {
+          'text-field': ['get', 'n'],
+          'text-font': ['case', capital, ['literal', [cfg.capitalFont]], ['literal', [cfg.placeFont]]],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10.5, 8, 13],
+          'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
+          'text-radial-offset': 0.7,
+          'text-justify': 'auto',
+          'text-max-width': 8,
+          'text-letter-spacing': 0.01,
+          'symbol-sort-key': ['get', 'z'],
+        },
+        paint: {
+          'text-color': cssColor(cfg.labelColor),
+          'text-halo-color': cssColor(cfg.haloColor),
+          'text-halo-width': 1.2,
+          'text-halo-blur': 0.4,
+        },
+      },
       ...ARC_OFFSETS.map(
         (offset, i): LayerSpecification => ({
           id: `${ARC}-${i}`,
@@ -361,8 +454,11 @@ export function createPoliticalMap(container: HTMLElement, settings: MapSettings
     map,
     ready,
 
-    setData(fc: FeatureCollection) {
-      source(SOURCE).setData(fc);
+    setData(world: World) {
+      source(SOURCE).setData(world.countries);
+      source(LAKES).setData(world.lakes);
+      source(RIVERS).setData(world.rivers);
+      source(PLACES).setData(world.places);
     },
 
     paint(entries: Iterable<[string, FeaturePaint]>) {

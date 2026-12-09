@@ -2,7 +2,7 @@ import type { Alpine } from 'alpinejs';
 import cfg from '../content/map-style.json';
 import colors from '../content/greedy-colors.json';
 import { cssColor } from './colors';
-import { buildCountries, capitalOf, decorate, fetchCountries, type Country, type CountryData, type Dataset } from './dataset';
+import { buildCountries, capitalOf, decorate, fetchWorld, type Country, type CountryData, type Dataset } from './dataset';
 import { fmtB, fmtPop, fmtRatio } from './format';
 import {
   GDP_STEPS,
@@ -122,12 +122,13 @@ export function registerNiceMaps(Alpine: Alpine) {
           onClick: (key) => this.onClick(key),
         });
 
-        const fc = decorate(await fetchCountries(cfg.data), dataset, colors);
+        const world = await fetchWorld(cfg.data);
+        const fc = decorate(world.countries, dataset, colors);
         countries = buildCountries(fc, dataset);
         byKey = new Map(countries.map((c) => [c.key, c]));
         await map.ready;
         if (gone) return;
-        map.setData(fc);
+        map.setData(world);
         this.ready = true;
         this.repaint();
         this.$nextTick(() => {
